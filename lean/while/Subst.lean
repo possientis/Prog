@@ -1,7 +1,7 @@
 import Env
 import AExp
 
-def Pred : Type := Env -> Prop
+def Pred : Type := Env → Prop
 
-def subst (x:string) (a:AExp)(p:Pred) : Pred :=
-  λ (s:Env), p (bindVar x a s)
+def subst (x : String) (a : AExp) (p : Pred) : Pred :=
+  fun s => p (bindVar x a s)

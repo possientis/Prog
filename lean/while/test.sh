@@ -1,16 +1,7 @@
 #!/bin/sh
-
-set -e 
-DIR=${HOME}/Prog/lean/while
-cd ${DIR}
-
-echo
-echo "testing while..."
-echo
-
-make
+set -eu
+CDPATH= cd -- "$(dirname -- "$0")"
+printf '\ntesting while...\n\n'
+make "$@"
 ./clean.sh
- 
-echo
-echo 'while completed successfully'
-echo
+printf '\nwhile completed successfully\n'

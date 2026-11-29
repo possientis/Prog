@@ -1,5 +1,4 @@
 #!/bin/sh
-
-DIR=${HOME}/Prog/lean/while
-cd ${DIR}
-rm -f *.olean
+set -eu
+CDPATH= cd -- "$(dirname -- "$0")"
+make clean

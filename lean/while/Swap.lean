@@ -7,73 +7,43 @@ def Swap : Stmt :=
   "x" :== y ;;
   "y" :== aVar "t"
 
-def p₁(n m:ℕ) : Pred := λ s, s "x" = n ∧ s "y" = m
+def p₁ (n m : Nat) : Pred := fun s => s "x" = n ∧ s "y" = m
 
-def p₂(n m:ℕ) : Pred := λ s, s "x" = m ∧ s "y" = n
+def p₂ (n m : Nat) : Pred := fun s => s "x" = m ∧ s "y" = n
 
-def p₃(n m:ℕ) : Pred := λ s, s "t" = n ∧ s "y" = m
+def p₃ (n m : Nat) : Pred := fun s => s "t" = n ∧ s "y" = m
 
-def p₄(n m:ℕ) : Pred := λ s, s "x" = m ∧ s "t" = n
+def p₄ (n m : Nat) : Pred := fun s => s "x" = m ∧ s "t" = n
 
-lemma L0 : "y" = "t" = false :=
-begin
-  apply propext, split,
-    { from dec_trivial },
-    { intros H1, contradiction }
-end
+theorem L0 : ("y" = "t") = False := by
+  apply propext
+  constructor
+  · intro h; exact (by decide : "y" ≠ "t") h
+  · intro h; exact False.elim h
 
+theorem L1 : ∀ (n m : Nat), subst "t" x (p₃ n m) = p₁ n m := by
+  intro n m
+  funext s
+  apply propext
+  simp [subst, bindVar, p₁, p₃, x, aVar]
 
-lemma L1 : ∀ (n m:ℕ), subst "t" x (p₃ n m) = p₁ n m :=
-begin
-  intros n m,
-  unfold subst, unfold bindVar, unfold p₁, unfold p₃,
-  unfold x, unfold aVar,
-  apply funext, intros s, apply propext, split; intros H1; cases H1 with H1 H2,
-    { simp at H1, cases decidable.em ("y" = "t") with H3 H3,
-      { exfalso, revert H3, from dec_trivial},
-      { simp [H3] at H2, split; assumption }},
-    { split,
-      { simp, assumption },
-      { cases decidable.em ("y" = "t") with H3 H3,
-        { exfalso, revert H3, from dec_trivial },
-        { simp [H3], assumption }}}
-end
+theorem L2 : ∀ (n m : Nat), subst "x" y (p₄ n m) = p₃ n m := by
+  intro n m
+  funext s
+  apply propext
+  simp [subst, bindVar, p₃, p₄, y, aVar, and_comm]
 
-lemma L2 : ∀ (n m:ℕ), subst "x" y (p₄ n m) = p₃ n m :=
-begin
-  intros n m,
-  unfold subst, unfold bindVar, unfold p₃, unfold p₄, unfold y, unfold aVar,
-  apply funext, intros s, apply propext, split; intros H1; cases H1 with H1 H2,
-    { simp at H1, cases decidable.em ("t" = "x") with H3 H3,
-      { exfalso, revert H3, from dec_trivial },
-      { simp [H3] at H2, split; assumption }},
-    {split,
-      { simp, assumption },
-      { cases decidable.em ("t" = "x") with H3 H3,
-        { exfalso, revert H3, from dec_trivial },
-        { simp [H3], assumption }}}
-end
+theorem L3 : ∀ (n m : Nat), subst "y" (aVar "t") (p₂ n m) = p₄ n m := by
+  intro n m
+  funext s
+  apply propext
+  simp [subst, bindVar, p₂, p₄, aVar]
 
-lemma L3 : ∀ (n m:ℕ), subst "y" (aVar "t") (p₂ n m) = p₄ n m :=
-begin
-  intros n m,
-  unfold subst, unfold bindVar, unfold p₂, unfold p₄, unfold aVar,
-  apply funext, intros s, apply propext, split; intros H1; cases H1 with H1 H2,
-    { simp at H2, cases decidable.em ("x" = "y") with H3 H3,
-      { exfalso, revert H3, from dec_trivial },
-      { simp [H3] at H1, split; assumption }},
-    { simp,  split,
-      { cases decidable.em ("x" = "y") with H3 H3,
-        { exfalso, revert H3, from dec_trivial },
-        { simp [H3], assumption }},
-      { assumption }}
-end
-
-lemma Swap_Correct : ∀ (n m:ℕ), Hoare (p₁ n m) Swap (p₂ n m) :=
-begin
-  intros n m, unfold Swap, apply (seq_intro _ (p₃ n m)),
-    { rw ← L1, apply assign_intro },
-    { apply (seq_intro _ (p₄ n m)),
-      { rw ← L2, apply assign_intro },
-      { rw ← L3, apply assign_intro }}
-end
+theorem Swap_Correct : ∀ (n m : Nat), Hoare (p₁ n m) Swap (p₂ n m) := by
+  intro n m
+  unfold Swap
+  apply seq_intro _ (p₃ n m)
+  · rw [← L1]; apply assign_intro
+  · apply seq_intro _ (p₄ n m)
+    · rw [← L2]; apply assign_intro
+    · rw [← L3]; apply assign_intro

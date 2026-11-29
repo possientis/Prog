@@ -1,66 +1,33 @@
-all:						Env.olean \
-							AExp.olean \
-							BExp.olean \
-							Subst.olean \
-							Stmt.olean \
-							BigStep.olean \
-							Reduce.olean \
-							CloReduce.olean \
-							BigStepEquiv.olean \
-							HoareSyntax.olean \
-							Soundness.olean
+LEAN ?= lean
+override BUILD_DIR := .build
+export LEAN_PATH := $(abspath $(BUILD_DIR))$(if $(LEAN_PATH),:$(LEAN_PATH))
 
+MODULES := Env AExp BExp Subst Stmt BigStep Reduce CloReduce BigStepEquiv Hoare HoareSyntax Soundness Swap ReducePar
+TARGETS := $(addprefix $(BUILD_DIR)/,$(addsuffix .olean,$(MODULES)))
 
-Env.olean :					Env.lean
-	lean --make Env.lean
+.PHONY: all test clean
+all: $(TARGETS)
+test: all
 
-AExp.olean :				AExp.lean \
-							Env.olean	
-	lean --make AExp.lean
+$(BUILD_DIR):
+	mkdir -p "$@"
 
-BExp.olean :				BExp.lean \
-							Env.olean	
-	lean --make BExp.lean
+$(BUILD_DIR)/%.olean: %.lean | $(BUILD_DIR)
+	$(LEAN) -o "$@" "$<"
 
-Subst.olean :				Subst.lean \
-							Env.olean \
-							AExp.olean
-	lean --make Subst.lean
+$(BUILD_DIR)/AExp.olean: $(BUILD_DIR)/Env.olean
+$(BUILD_DIR)/BExp.olean: $(BUILD_DIR)/Env.olean $(BUILD_DIR)/AExp.olean
+$(BUILD_DIR)/Subst.olean: $(BUILD_DIR)/Env.olean $(BUILD_DIR)/AExp.olean
+$(BUILD_DIR)/Stmt.olean: $(BUILD_DIR)/Env.olean $(BUILD_DIR)/AExp.olean $(BUILD_DIR)/BExp.olean
+$(BUILD_DIR)/BigStep.olean: $(BUILD_DIR)/Stmt.olean
+$(BUILD_DIR)/Reduce.olean: $(BUILD_DIR)/Stmt.olean
+$(BUILD_DIR)/CloReduce.olean: $(BUILD_DIR)/Stmt.olean $(BUILD_DIR)/Reduce.olean
+$(BUILD_DIR)/BigStepEquiv.olean: $(BUILD_DIR)/Stmt.olean $(BUILD_DIR)/BigStep.olean $(BUILD_DIR)/Reduce.olean $(BUILD_DIR)/CloReduce.olean
+$(BUILD_DIR)/Hoare.olean: $(BUILD_DIR)/Stmt.olean $(BUILD_DIR)/Subst.olean $(BUILD_DIR)/BigStep.olean
+$(BUILD_DIR)/HoareSyntax.olean: $(BUILD_DIR)/Stmt.olean $(BUILD_DIR)/Subst.olean
+$(BUILD_DIR)/Soundness.olean: $(BUILD_DIR)/HoareSyntax.olean $(BUILD_DIR)/BigStep.olean
+$(BUILD_DIR)/Swap.olean: $(BUILD_DIR)/Stmt.olean $(BUILD_DIR)/Subst.olean $(BUILD_DIR)/Hoare.olean
+$(BUILD_DIR)/ReducePar.olean: $(BUILD_DIR)/Stmt.olean $(BUILD_DIR)/Reduce.olean
 
-Stmt.olean :				Stmt.lean \
-							Env.olean \
-							AExp.olean \
-							BExp.olean
-	lean --make Stmt.lean
-
-BigStep.olean : 			BigStep.lean \
-							Stmt.olean
-	lean --make BigStep.lean
-
-Reduce.olean : 				Reduce.lean \
-							Stmt.olean
-	lean --make Reduce.lean
-
-CloReduce.olean : 			CloReduce.lean \
-							Stmt.olean \
-							Reduce.olean
-	lean --make CloReduce.lean
-
-BigStepEquiv.olean : 		BigStepEquiv.lean \
-							Stmt.olean \
-							BigStep.olean \
-							Reduce.olean \
-							CloReduce.olean
-	lean --make BigStepEquiv.lean
-
-
-
-HoareSyntax.olean :			HoareSyntax.lean \
-							Stmt.olean \
-							Subst.olean
-	lean --make HoareSyntax.lean
-
-Soundness.olean : 			Soundness.lean \
-							HoareSyntax.olean \
-							BigStep.olean
-	lean --make Soundness.lean
+clean:
+	rm -rf -- "$(BUILD_DIR)"

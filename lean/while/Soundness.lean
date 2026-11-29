@@ -3,46 +3,60 @@ import BigStep
 
 open Hoare
 
-lemma HoareSound : ∀ (p q:Pred) (e:Stmt) (s t:Env),
-  Hoare p e q → p s → BigStep e s t → q t :=
-begin
-  intros p q e s t H1, revert s t,
-  induction H1
-    with p p x a p q r e₁ e₂ H1 H2 H3 H4 p q b e₁ e₂ H1 H2 H3 H4 p b e₁ H3 H4
-         p p' q q' e₁ H3 H4 H5 H6;
-  intros s t H1 H2,
-    { cases H2, assumption },
-    { unfold subst at H1, cases H2, assumption },
-    { cases H2 with _ _ _ _ _ _ _ u _ H5 H6, apply H4,
-      { apply H3,
-        { exact H1 },
-        { exact H5 }},
-      { assumption }},
-    { cases H2 with _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ H5 H6 _ _ _ _ _ H5 H6,
-      { apply H3,
-        { split; assumption },
-        { assumption }},
-      { apply H4,
-        { split; assumption },
-        { assumption }}},
-    { clear H3, revert H1, revert H4, generalize H5 : Stmt.while b e₁ = e,
-      rw H5 at H2, revert e₁ H5, clear q,
-      induction H2 with _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      b e₂ s u t H1 H2 H3 H4 H5;
-      intros e₁ H1,
-        { cases H1 },
-        { cases H1 },
-        { cases H1 },
-        { cases H1 },
-        { cases H1 },
-        { cases H1, intros H6 H7, apply (H5 e₂),
-          { refl },
-          { assumption },
-          { apply (H6 s),
-            { split; assumption },
-            { assumption }}},
-        { intros H3 H4, cases H1, split; assumption }},
-    { clear e, apply H5, apply H6,
-      { apply H3, assumption },
-      { assumption }}
-end
+-- Retain the explicit constructors and induction hypotheses of the soundness proof.
+set_option linter.unusedVariables false
+
+theorem HoareSound : ∀ (p q : Pred) (e : Stmt) (s t : Env),
+    Hoare p e q → p s → BigStep e s t → q t := by
+  intro p q e s t H
+  induction H generalizing s t with
+  | SKIP p =>
+    intro Hp Hbig
+    cases Hbig
+    exact Hp
+  | ASN p x a =>
+    intro Hp Hbig
+    cases Hbig
+    exact Hp
+  | SEQ p q r e₁ e₂ H₁ H₂ IH₁ IH₂ =>
+    intro Hp Hbig
+    obtain ⟨u, Hleft, Hright⟩ := BigStepSeqIff.mp Hbig
+    exact IH₂ _ _ (IH₁ _ _ Hp Hleft) Hright
+  | IF p q b e₁ e₂ H₁ H₂ IH₁ IH₂ =>
+    intro Hp Hbig
+    rcases BigStepIteIff.mp Hbig with ⟨Hb, Hbranch⟩ | ⟨Hb, Hbranch⟩
+    · exact IH₁ _ _ ⟨Hp, Hb⟩ Hbranch
+    · exact IH₂ _ _ ⟨Hp, Hb⟩ Hbranch
+  | WHILE p b body Hbody IHbody =>
+    have invariant : ∀ (e : Stmt) (s t : Env),
+        BigStep e s t → e = Stmt.while b body → p s → p t ∧ ¬b t := by
+      intro e s t Hbig
+      induction Hbig with
+      | SKIP s =>
+        intro Heq
+        cases Heq
+      | ASN x a s =>
+        intro Heq
+        cases Heq
+      | SEQ e₁ e₂ s u t H₁ H₂ IH₁ IH₂ =>
+        intro Heq
+        cases Heq
+      | IF_T b' e₁ e₂ s t Hb Hbranch IH =>
+        intro Heq
+        cases Heq
+      | IF_F b' e₁ e₂ s t Hb Hbranch IH =>
+        intro Heq
+        cases Heq
+      | WHILE_T b' body' s u t Hb Hstep Hloop IHstep IHloop =>
+        intro Heq Hp
+        cases Heq
+        exact IHloop rfl (IHbody _ _ ⟨Hp, Hb⟩ Hstep)
+      | WHILE_F b' body' s Hb =>
+        intro Heq Hp
+        cases Heq
+        exact ⟨Hp, Hb⟩
+    intro Hp Hbig
+    exact invariant _ _ _ Hbig rfl Hp
+  | WEAKEN p p' q q' e Hpre Hbody Hpost IH =>
+    intro Hp Hbig
+    exact Hpost _ (IH _ _ (Hpre _ Hp) Hbig)
