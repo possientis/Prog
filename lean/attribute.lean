@@ -1,36 +1,36 @@
-variable {α : Type*}
+universe u
+variable {α : Type u}
 
-def isPrefix (xs : list α) (ys : list α) : Prop :=
-  ∃ (t : list α), xs ++ t = ys
+def isPrefix (xs : List α) (ys : List α) : Prop :=
+  ∃ (t : List α), xs ++ t = ys
 
 --#check @isPrefix
 --#print isPrefix
 
-infix ` <+: `:50 := isPrefix
+local infix:50 (priority := high) " <+: " => isPrefix
 
-attribute [simp]
-lemma list.isPrefixRefl : ∀ (xs : list α), xs <+: xs :=
-  assume xs, ⟨[], by simp⟩
+@[simp]
+theorem List.isPrefixRefl : ∀ (xs : List α), xs <+: xs :=
+  fun xs => ⟨[], by simp⟩
 
-lemma L1 : [1,2,3] <+: [1,2,3] := by simp
+theorem L1 : [1,2,3] <+: [1,2,3] := by simp
 
---#check @list.isPrefixRefl
+--#check @List.isPrefixRefl
 
 --#check L1
 
 @[simp]
-lemma list.isPrefixRefl' : ∀ (xs : list α), xs <+: xs :=
-  assume xs, ⟨[], by simp⟩
+theorem List.isPrefixRefl' : ∀ (xs : List α), xs <+: xs :=
+  fun xs => ⟨[], by simp⟩
 
 
---#check @list.isPrefixRefl'
+--#check @List.isPrefixRefl'
 
-lemma list.isPrefixRefl3 : ∀ (xs : list α), xs <+: xs :=
-  assume xs, ⟨[], by simp⟩
+theorem List.isPrefixRefl3 : ∀ (xs : List α), xs <+: xs :=
+  fun xs => ⟨[], by simp⟩
 
-attribute [simp] list.isPrefixRefl3
+attribute [simp] List.isPrefixRefl3
 
-local attribute [simp]
-lemma list.isPrefixRefl4 : ∀ (xs : list α), xs <+: xs :=
-  assume xs, ⟨[], by simp⟩
-
+@[local simp]
+theorem List.isPrefixRefl4 : ∀ (xs : List α), xs <+: xs :=
+  fun xs => ⟨[], by simp⟩
