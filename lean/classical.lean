@@ -1,312 +1,310 @@
-open classical
+open Classical
 
-variable p : Prop
+-- Keep explicit pedagogical binders, including those used only implicitly.
+set_option linter.unusedVariables false
+
+variable (p : Prop)
 
 ----#check em p -- law of excluded middle
 
 -- This requres law of exlcuded middle
-lemma L1 : ∀ (p:Prop), ¬¬p → p := λ p h,
-  or.elim (em p)
-    (assume hp : p, hp)
-    (assume hnp : ¬p, absurd hnp h)
+theorem L1 : ∀ (p:Prop), ¬¬p → p := fun p h =>
+  Or.elim (em p)
+    (fun hp : p => hp)
+    (fun hnp : ¬p => absurd hnp h)
 
 
 ----#check L1
 
 
-lemma L2 : ∀ (p:Prop), ¬¬p → p := λ p h,
-  by_cases
-    (assume h1:p, h1)
-    (assume h1:¬p, absurd h1 h)
+theorem L2 : ∀ (p:Prop), ¬¬p → p := fun p h =>
+  byCases
+    (fun h1:p => h1)
+    (fun h1:¬p => absurd h1 h)
 
 ----#check L2
 
 
-lemma L3 : ∀ (p:Prop), ¬¬p → p := λ p h,
-  by_contradiction
-    (assume h1:¬p,
-      show false, from h h1)
+theorem L3 : ∀ (p:Prop), ¬¬p → p := fun p h =>
+  byContradiction
+    (fun h1:¬p =>
+      show False from h h1)
 
 ----#check L3
 
 
-lemma L4 : ∀ (p q:Prop), ¬(p ∧ q) → ¬p ∨ ¬q := λ p q h,
-  or.elim (em p) -- p ∨ ¬p
-    (assume hp:p, or.inr
-      (show ¬q, from
-        (assume hq:q, h ⟨hp,hq⟩)))
-    (assume hp:¬p, or.inl
-      (show ¬p, from
+theorem L4 : ∀ (p q:Prop), ¬(p ∧ q) → ¬p ∨ ¬q := fun p q h =>
+  Or.elim (em p) -- p ∨ ¬p
+    (fun hp:p => Or.inr
+      (show ¬q from
+        (fun hq:q => h ⟨hp,hq⟩)))
+    (fun hp:¬p => Or.inl
+      (show ¬p from
         hp))
 
 --#check L4
 
 
-lemma L5 : ∀ (p q:Prop), ¬(p ∧ q) → ¬p ∨ ¬q := λ p q h,
-  or.elim (em p)
-    (assume hp: p, or.inr
-      (show ¬q, from
-        (assume hq:q, h ⟨hp,hq⟩)))
-    (assume hp:¬p, or.inl hp)
+theorem L5 : ∀ (p q:Prop), ¬(p ∧ q) → ¬p ∨ ¬q := fun p q h =>
+  Or.elim (em p)
+    (fun hp: p => Or.inr
+      (show ¬q from
+        (fun hq:q => h ⟨hp,hq⟩)))
+    (fun hp:¬p => Or.inl hp)
 
 --#check L5
 
 
-lemma L6 : ∀ (p q:Prop), ¬(p ∧ q) → ¬p ∨ ¬q := λ p q h,
- or.elim (em p)
-   (assume hp:p,
-     or.inr (assume hq:q, (h ⟨hp,hq⟩)))
-   (assume hp:¬p,
-     or.inl hp)
+theorem L6 : ∀ (p q:Prop), ¬(p ∧ q) → ¬p ∨ ¬q := fun p q h =>
+ Or.elim (em p)
+   (fun hp:p =>
+     Or.inr (fun hq:q => (h ⟨hp,hq⟩)))
+   (fun hp:¬p =>
+     Or.inl hp)
 
-lemma L7 : ∀ (p q r:Prop), p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r) := λ p q r,
-  iff.intro
-  (assume h : p ∧ (q ∨ r),
-    (show p ∧ q ∨ p ∧ r, from
-      (have hp:p, from and.left h,
-        (have hqr:q∨r, from and.right h,
-          (or.elim hqr
-            (assume hq:q, or.inl ⟨hp,hq⟩)
-            (assume hr:r, or.inr ⟨hp,hr⟩))))))
-  (assume h: p ∧ q ∨ p ∧ r, or.elim h
-    (assume hpq:p ∧ q,
-      (have hp:p, from and.left hpq,
-        (have hq:q, from and.right hpq,
-          ⟨hp,or.inl hq⟩)))
-    (assume hpr:p ∧ r,
-      (have hp:p, from and.left hpr,
-        (have hr:r, from and.right hpr,
-          ⟨hp,or.inr hr⟩))))
+theorem L7 : ∀ (p q r:Prop), p ∧ (q ∨ r) ↔ (p ∧ q) ∨ (p ∧ r) := fun p q r =>
+  Iff.intro
+  (fun h : p ∧ (q ∨ r) =>
+    (show p ∧ q ∨ p ∧ r from
+      (have hp:p := And.left h;
+        (have hqr:q∨r := And.right h;
+          (Or.elim hqr
+            (fun hq:q => Or.inl ⟨hp,hq⟩)
+            (fun hr:r => Or.inr ⟨hp,hr⟩))))))
+  (fun h: p ∧ q ∨ p ∧ r => Or.elim h
+    (fun hpq:p ∧ q =>
+      (have hp:p := And.left hpq;
+        (have hq:q := And.right hpq;
+          ⟨hp,Or.inl hq⟩)))
+    (fun hpr:p ∧ r =>
+      (have hp:p := And.left hpr;
+        (have hr:r := And.right hpr;
+          ⟨hp,Or.inr hr⟩))))
 
 --#check L7
 
 -- not readable
-lemma L8 : ∀ (α:Type) (p:α → Prop), (¬∀ (x:α), ¬p x) → ∃ (x:α), p x :=
-assume α p H, by_contradiction
-  (assume H', H (assume x P, (H' ⟨x,P⟩)))
+theorem L8 : ∀ (α:Type) (p:α → Prop), (¬∀ (x:α), ¬p x) → ∃ (x:α), p x :=
+fun α p H => byContradiction
+  (fun H' => H (fun x P => (H' ⟨x,P⟩)))
 
 --#check L8
 
 -- is this better ?
-lemma L9 : ∀ (α:Type) (p:α → Prop), (¬∀ (x:α), ¬p x) → ∃ (x:α), p x :=
-  assume α p (H : ¬∀ x, ¬p x), by_contradiction
-    (assume H' : ¬∃ x, p x, show false,
-      from H (show ∀ x, ¬p x,
-        from assume x (P : p x), show false,
-          from H' (show ∃ x, p x,
-            from ⟨x,P⟩)))
+theorem L9 : ∀ (α:Type) (p:α → Prop), (¬∀ (x:α), ¬p x) → ∃ (x:α), p x :=
+  fun α p (H : ¬∀ x, ¬p x) => byContradiction
+    (fun (H' : ¬∃ x, p x) => show False from
+      H (show ∀ x, ¬p x from
+        fun x (P : p x) => show False from
+          H' (show ∃ x, p x from ⟨x,P⟩)))
 --#check L9
 
 -- constructive
-lemma L10 : ∀ (α:Type) (r:Prop), (∃ (x:α), r) -> r :=
-  assume α r ⟨x,H⟩, show r,
-    from H
+theorem L10 : ∀ (α:Type) (r:Prop), (∃ (x:α), r) -> r :=
+  fun α r ⟨x,H⟩ => show r from H
 
 --#check L10
 
-lemma L11 : ∀ (α:Type) (a:α) (r:Prop), r → (∃ (x:α), r) :=
-  assume α a r (p:r), show ∃ (x:α), r ,
-    from ⟨a,p⟩
+theorem L11 : ∀ (α:Type) (a:α) (r:Prop), r → (∃ (x:α), r) :=
+  fun α a r (p:r) => show ∃ (x:α), r  from ⟨a,p⟩
 
 --#check L11
 
 
-lemma L12 : ∀ (α:Type) (r:Prop) (p:α → Prop), (∃x,p x ∧ r) ↔ (∃x,p x) ∧ r :=
-  assume α r p, ⟨
-    assume ⟨x,⟨H1,H2⟩⟩,
-      show (∃x,p x) ∧ r,
-        from ⟨⟨x,H1⟩,H2⟩
-  , assume ⟨⟨x,H1⟩,H2⟩,
-      show ∃x, (p x ∧ r),
-        from ⟨x, ⟨H1,H2⟩⟩⟩
+theorem L12 : ∀ (α:Type) (r:Prop) (p:α → Prop), (∃x,p x ∧ r) ↔ (∃x,p x) ∧ r :=
+  fun α r p => ⟨
+    fun ⟨x,⟨H1,H2⟩⟩ =>
+      show (∃x,p x) ∧ r from ⟨⟨x,H1⟩,H2⟩
+  , fun ⟨⟨x,H1⟩,H2⟩ =>
+      show ∃x, (p x ∧ r) from ⟨x, ⟨H1,H2⟩⟩⟩
 
 --#check L12
 
-lemma L13 : ∀ (α:Type) (p q:α → Prop),
+theorem L13 : ∀ (α:Type) (p q:α → Prop),
   (∃ (x:α), p x ∨ q x) ↔ (∃ (x:α), p x) ∨ (∃ (x:α), q x) :=
-  assume α p q, ⟨
-    assume ⟨x,H⟩, (
-      or.elim H
-        (assume (H:p x), or.intro_left _ ⟨x,H⟩)
-        (assume (H:q x), or.intro_right _ ⟨x,H⟩))
+  fun α p q => ⟨
+    fun ⟨x,H⟩ => (
+      Or.elim H
+        (fun (H:p x) => Or.intro_left _ ⟨x,H⟩)
+        (fun (H:q x) => Or.intro_right _ ⟨x,H⟩))
     ,
-    assume H, (
-      or.elim H
-        (assume ⟨x,H'⟩, ⟨x,or.intro_left _ H'⟩)
-        (assume ⟨x,H'⟩, ⟨x,or.intro_right _ H'⟩))⟩
+    fun H => (
+      Or.elim H
+        (fun ⟨x,H'⟩ => ⟨x,Or.intro_left _ H'⟩)
+        (fun ⟨x,H'⟩ => ⟨x,Or.intro_right _ H'⟩))⟩
 
 --#check L13
 
-lemma L14 : ∀ (α:Type) (p:α → Prop),
+theorem L14 : ∀ (α:Type) (p:α → Prop),
   (∀ (x:α), p x) ↔ ¬ (∃ (x:α), ¬ p x) :=
-  assume α p, ⟨
-    assume H ⟨x,H'⟩, (H' (H x))
+  fun α p => ⟨
+    fun H ⟨x,H'⟩ => (H' (H x))
   ,
-    assume H' x, show p x, from
-      or.elim (em (p x))
-        (assume H, H)
-        (assume H, false.elim
+    fun H' x => show p x from
+      Or.elim (em (p x))
+        (fun H => H)
+        (fun H => False.elim
           (H' ⟨x,H⟩))⟩
 
 --#check L14
 
-lemma L15 : ∀ (α:Type) (p:α → Prop),
+theorem L15 : ∀ (α:Type) (p:α → Prop),
   (∃ (x:α), p x) ↔ ¬ (∀ (x:α), ¬ p x) :=
-  assume α p, ⟨
-    assume ⟨x,H⟩,
-      assume H':∀ x, ¬p x, show false, from
+  fun α p => ⟨
+    fun ⟨x,H⟩ =>
+      fun (H':∀ x, ¬p x) => show False from
         ((H' x) H)
   ,
-    assume H:¬∀x, ¬p x, by_contradiction (
-      assume H', show false, from (H
-        (assume x P, show false, from
+    fun (H:¬∀x, ¬p x) => byContradiction (
+      fun H' => show False from (H
+        (fun x P => show False from
           H' ⟨x,P⟩)))⟩
 
 --#check L15
 
 
-lemma L16 : ∀ (α:Type) (p:α → Prop),
+theorem L16 : ∀ (α:Type) (p:α → Prop),
   ¬(∃ (x:α), p x) ↔ (∀ (x:α), ¬ p x) :=
-  assume α p, ⟨
-    assume H x H', H ⟨x,H'⟩
+  fun α p => ⟨
+    fun H x H' => H ⟨x,H'⟩
   ,
-    assume H ⟨x,H'⟩, (H x) H'⟩
+    fun H ⟨x,H'⟩ => (H x) H'⟩
 
 --#check L16
 
-lemma L17 : ∀ (α:Type) (p:α → Prop),
+theorem L17 : ∀ (α:Type) (p:α → Prop),
   ¬(∀ (x:α), p x) ↔ (∃ (x:α), ¬ p x) :=
-  assume α p, ⟨
-    assume H, by_contradiction (
-      assume H', H (
-        (assume x, by_contradiction
-          (assume P, H' ⟨x, P⟩))))
+  fun α p => ⟨
+    fun H => byContradiction (
+      fun H' => H (
+        (fun x => byContradiction
+          (fun P => H' ⟨x, P⟩))))
   ,
-  assume ⟨x,H⟩ H', H (H' x)⟩
+  fun ⟨x,H⟩ H' => H (H' x)⟩
 
 --#check L17
 
 
-lemma L18 : ∀ (α:Type) (p:α → Prop) (r:Prop),
+theorem L18 : ∀ (α:Type) (p:α → Prop) (r:Prop),
   (∀ (x:α), p x → r) ↔ (∃ (x:α), p x) → r :=
-  assume α p r, ⟨
-    assume H ⟨x,H'⟩, (H x) H'
+  fun α p r => ⟨
+    fun H ⟨x,H'⟩ => (H x) H'
   ,
-    assume H x H', H ⟨x,H'⟩⟩
+    fun H x H' => H ⟨x,H'⟩⟩
 
 --#check L18
 
---#check @by_cases
+--#check @byCases
 
-lemma L19 : ∀ (α:Type) (p:α → Prop) (r:Prop) (a:α), -- type α is not void !!!
+theorem L19 : ∀ (α:Type) (p:α → Prop) (r:Prop) (a:α), -- type α is not void !!!
   (∃ (x:α), p x → r) ↔ (∀ (x:α), p x) → r :=
-  assume α p r a, ⟨
-    assume ⟨x,H⟩ H', H (H' x),
-    assume H, or.elim (em (∀ x, p x))
-      (assume H', ⟨a, assume P, H H'⟩)  -- need 'a' here
-      (assume H', by_contradiction
-        (assume H'', H'
-          (assume x, by_contradiction
-            (assume P, H'' ⟨x,
-              (assume Q, false.elim (P Q))⟩))))⟩
+  fun α p r a => ⟨
+    fun ⟨x,H⟩ H' => H (H' x),
+    fun H => Or.elim (em (∀ x, p x))
+      (fun H' => ⟨a, fun P => H H'⟩)  -- need 'a' here
+      (fun H' => byContradiction
+        (fun H'' => H'
+          (fun x => byContradiction
+            (fun P => H'' ⟨x,
+              (fun Q => False.elim (P Q))⟩))))⟩
 
 --#check L19
 
-lemma L20 : ∀ (α:Type) (p:α → Prop) (r:Prop) (a:α),  -- type α is not void !!!
+theorem L20 : ∀ (α:Type) (p:α → Prop) (r:Prop) (a:α),  -- type α is not void !!!
   (∃ (x:α), r → p x) ↔ (r → ∃ (x:α), p x) :=
-  assume α p r a, ⟨
-    assume ⟨x,H⟩ R, ⟨x, H R⟩
+  fun α p r a => ⟨
+    fun ⟨x,H⟩ R => ⟨x, H R⟩
   ,
-    assume H, or.elim (em r)
-      (assume R,
-        (have H' : ∃ x, p x, from H R,
-          exists.elim H'
-            (assume b P, ⟨b, assume _, P⟩)))
-      (assume R, ⟨a, assume R', false.elim (R R')⟩)⟩
+    fun H => Or.elim (em r)
+      (fun R =>
+        (have H' : ∃ x, p x := H R;
+          Exists.elim H'
+            (fun b P => ⟨b, fun _ => P⟩)))
+      (fun R => ⟨a, fun R' => False.elim (R R')⟩)⟩
 
 --#check L20
 
 
-lemma L21 : ∀ (α:Type) (p q:α → Prop),
+theorem L21 : ∀ (α:Type) (p q:α → Prop),
   (∀ (x:α), p x ∧ q x) ↔ (∀ (x:α), p x) ∧ (∀ (x:α), q x) :=
-  assume α p q,
+  fun α p q =>
   ⟨ -- =>
-    assume H : ∀ (x:α), p x ∧ q x,
-      ⟨show ∀ (x:α), p x, from
-        assume x, show p x, from (and.left (H x))
+    fun (H : ∀ (x:α), p x ∧ q x) =>
+      ⟨show ∀ (x:α), p x from
+        fun x => show p x from (And.left (H x))
       ,
-      show ∀ (x:α), q x, from
-        assume x, show q x, from (and.right (H x))
+      show ∀ (x:α), q x from
+        fun x => show q x from (And.right (H x))
       ⟩
   , -- <=
-    assume ⟨H1,H2⟩, show ∀ (x:α), p x ∧ q x, from
-      assume x, ⟨H1 x, H2 x⟩
+    fun ⟨H1,H2⟩ => show ∀ (x:α), p x ∧ q x from
+      fun x => ⟨H1 x, H2 x⟩
   ⟩
 
 --#check L21
 
 
-lemma L22 : ∀ (α:Type) (p q:α → Prop),
+theorem L22 : ∀ (α:Type) (p q:α → Prop),
   (∀ (x:α), p x → q x) → (∀ (x:α), p x) → (∀ (x:α), q x) :=
-  assume α p q (H1 : ∀ x, p x → q x) (H2 : ∀ x, p x),
-    show ∀ x, q x, from
-      assume x, (H1 x) (H2 x)
+  fun α p q (H1 : ∀ x, p x → q x) (H2 : ∀ x, p x) =>
+    show ∀ x, q x from
+      fun x => (H1 x) (H2 x)
 
 --#check L22
 
-lemma L23 : ∀ (α:Type) (p q:α → Prop),
+theorem L23 : ∀ (α:Type) (p q:α → Prop),
   (∀ (x:α), p x) ∨ (∀ (x:α), q x) → ∀ (x:α), p x ∨ q x :=
-  assume α p q H, or.elim H
-    (assume H1 x, or.intro_left  _ (H1 x))
-    (assume H1 x, or.intro_right _ (H1 x))
+  fun α p q H => Or.elim H
+    (fun H1 x => Or.intro_left  _ (H1 x))
+    (fun H1 x => Or.intro_right _ (H1 x))
 
 --#check L23
 
-lemma L24 : ∀ (α:Type) (p q:α → Prop) (r:Prop) (a:α),
+theorem L24 : ∀ (α:Type) (p q:α → Prop) (r:Prop) (a:α),
   (∀ (x:α), r) ↔ r :=
-  assume α p q r a,
+  fun α p q r a =>
   ⟨
-    assume H, H a
+    fun H => H a
   ,
-    assume H _, H
+    fun H _ => H
   ⟩
 
 --#check L24
 
-lemma L25 : ∀ (α:Type) (p:α → Prop) (r:Prop),
+theorem L25 : ∀ (α:Type) (p:α → Prop) (r:Prop),
   (∀ (x:α), p x ∨ r) ↔ (∀ (x:α), p x) ∨ r :=
-  assume α p r,
-  ⟨ show (∀ (x:α), p x ∨ r) → (∀ (x:α), p x) ∨ r, from
-    assume H:∀ x, p x ∨ r,
-    show (∀ (x:α), p x) ∨ r, from
-    or.elim (em r)
-      (assume R:r, or.intro_right _ R)
-      (assume nonR:¬r, or.intro_left _
-        (show ∀ (x:α), p x, from
-          assume x:α, show p x, from
-            or.elim (H x)
-              (assume : p x, this)
-              (assume : r, false.elim (nonR this))))
+  fun α p r =>
+  ⟨ show (∀ (x:α), p x ∨ r) → (∀ (x:α), p x) ∨ r from
+    fun (H:∀ x, p x ∨ r) =>
+    show (∀ (x:α), p x) ∨ r from
+    Or.elim (em r)
+      (fun R:r => Or.intro_right _ R)
+      (fun nonR:¬r => Or.intro_left _
+        (show ∀ (x:α), p x from
+          fun x:α => show p x from
+            Or.elim (H x)
+              (fun (this : p x) => this)
+              (fun (this : r) => False.elim (nonR this))))
   ,
-  show (∀ (x:α),p x) ∨ r → ∀ (x:α), p x ∨ r, from
-  assume H:(∀ (x:α), p x) ∨ r,
-  show ∀ (x:α), p x ∨ r, from
-  or.elim H
-    (assume : ∀ (x:α), p x, show ∀ (x:α), p x ∨ r, from
-      assume (x:α), show p x ∨ r, from
-        or.intro_left _ (this x))
-    (assume R:r, show ∀ (x:α), p x ∨ r, from
-      assume (x:α), show p x ∨ r, from
-        or.intro_right _ R)
+  show (∀ (x:α),p x) ∨ r → ∀ (x:α), p x ∨ r from
+  fun H:(∀ (x:α), p x) ∨ r =>
+  show ∀ (x:α), p x ∨ r from
+  Or.elim H
+    (fun (this : ∀ (x:α), p x) => show ∀ (x:α), p x ∨ r from
+      fun (x:α) => show p x ∨ r from
+        Or.intro_left _ (this x))
+    (fun R:r => show ∀ (x:α), p x ∨ r from
+      fun (x:α) => show p x ∨ r from
+        Or.intro_right _ R)
   ⟩
 
-lemma L26 : ∀ (α:Type) (p:α → Prop) (r:Prop),
+theorem L26 : ∀ (α:Type) (p:α → Prop) (r:Prop),
   (∀ (x:α), r → p x) ↔ (r → ∀ (x:α), p x) :=
-  assume α p r,
+  fun α p r =>
   ⟨
-    assume H R x, H x R
+    fun H R x => H x R
   ,
-    assume H x R, H R x
+    fun H x R => H R x
   ⟩
 
 

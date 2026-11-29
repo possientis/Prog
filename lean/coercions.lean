@@ -1,5 +1,5 @@
-variables m n : ℕ
-variables i j : ℤ
+variable (m n : Nat)
+variable (i j : Int)
 universe u
 universe v
 
@@ -7,77 +7,96 @@ universe v
 --#check i + m + j
 --#check i + m + n
 
--- ↑ is \u 
+-- ↑ is \u
 
 --#check ↑m + i
---#check coe m + i
+--#check (↑m : Int) + i
 
-instance bool_to_Prop : has_coe bool Prop := ⟨λ b, b = tt⟩
+-- Lean 4 already supplies this coercion; this named instance illustrates it.
+instance bool_to_Prop : Coe Bool Prop := ⟨fun b => b = true⟩
 
---#reduce if tt then 3 else 5
---#reduce if ff then 3 else 5
+--#reduce if true then 3 else 5
+--#reduce if false then 3 else 5
 
-open list
+open List
 
-def toSet {α : Type u} : list α → set α
-| [] := ∅
-| (x :: xs) := toSet xs
+-- Predicate sets are not supplied by Lean's default imports. These small
+-- definitions retain the original set examples without requiring Mathlib.
+def set (α : Type u) := α → Prop
 
-instance toSetCoe (α : Type u) : has_coe (list α) (set α) := ⟨toSet⟩
+namespace set
 
-def s₁ : set ℕ  := {1,2}
-def l₁ : list ℕ := [3,4]
+instance {α : Type u} : EmptyCollection (set α) := ⟨fun _ => False⟩
+instance {α : Type u} : Singleton α (set α) := ⟨fun a x => x = a⟩
+instance {α : Type u} : Insert α (set α) := ⟨fun a s x => x = a ∨ s x⟩
+instance {α : Type u} : Union (set α) := ⟨fun s t x => s x ∨ t x⟩
+
+end set
+
+-- Preserve the original definition: it discards every element and returns ∅.
+def toSet {α : Type u} : List α → set α
+  | [] => ∅
+  | _ :: xs => toSet xs
+
+instance toSetCoe (α : Type u) : Coe (List α) (set α) := ⟨toSet⟩
+
+def s₁ : set Nat := {1,2}
+def l₁ : List Nat := [3,4]
 
 --#check s₁ ∪ l₁
 --#reduce s₁ ∪ l₁
 
---#check s₁ ∪ [3,4]           -- error
---#check s₁ ∪ [(3:ℕ),4]       -- ok
---#check s₁ ∪ ([3,4]:list ℕ)  -- ok
---#check s₁ ∪ ↑ [3,4]         -- ok
+-- For literal lists, an explicit type or coercion makes the intent clear.
+--#check s₁ ∪ ([3,4] : List Nat)
+--#check s₁ ∪ (↑([3,4] : List Nat) : set Nat)
 
-instance coe_subtype2 {α : Type u} {p:α → Prop} : has_coe {x // p x} α :=
-  ⟨λ s,subtype.val s⟩
+instance coe_subtype2 {α : Type u} {p : α → Prop} : CoeOut {x // p x} α :=
+  ⟨fun s => Subtype.val s⟩
 
---has_coe_t is the transitive closure if has_coe
+-- CoeTC supplies the transitive closure of Coe.
 
 namespace hidden
-instance lift_list {α : Type u} {β : Type v} [has_lift α β] :
-  has_lift (list α) (list β) := ⟨ λ xs, list.map (@coe α β _) xs⟩
-  variables xs : list ℕ
-  variables ys : list ℤ
---  #check ↑ xs ++ ys
+-- Numeric casts normally use CoeTail. Supply a local direct Coe so the
+-- following generic Coe-based list-lifting example also applies to Nat/Int.
+local instance : Coe Nat Int := ⟨Int.ofNat⟩
+
+instance lift_list {α : Type u} {β : Type v} [Coe α β] :
+    Coe (List α) (List β) := ⟨fun xs => List.map (fun (x : α) => (Coe.coe x : β)) xs⟩
+variable (xs : List Nat)
+variable (ys : List Int)
+--#check (↑xs : List Int) ++ ys
 end hidden
 
-structure Semigroup : Type (u+1) :=
-  (carrier : Type u)
-  (mul : carrier -> carrier -> carrier)
-  (mul_assoc : ∀ a b c : carrier, mul (mul a b) c = mul a (mul b c))
+structure Semigroup : Type (u+1) where
+  carrier : Type u
+  mul : carrier → carrier → carrier
+  mul_assoc : ∀ a b c : carrier, mul (mul a b) c = mul a (mul b c)
 
-instance Semigroup_has_mul (S : Semigroup) : has_mul (S.carrier) := ⟨S.mul⟩
+instance Semigroup_has_mul (S : Semigroup) : Mul S.carrier := ⟨S.mul⟩
 
 --#check Semigroup.carrier
 
-instance Semigroup_to_sort : has_coe_to_sort Semigroup := {S := _, coe := λ S, S.carrier}
+instance Semigroup_to_sort : CoeSort Semigroup (Type u) := ⟨fun S => S.carrier⟩
 
-example (S : Semigroup) (a b c : S) : (a * b) * c = a * (b * c) := Semigroup.mul_assoc _ a b c
+example (S : Semigroup) (a b c : S) : (a * b) * c = a * (b * c) :=
+  Semigroup.mul_assoc S a b c
 
-structure morphism (S1 S2: Semigroup) :=
-(mor : S1 → S2)
-(resp_mul: ∀ a b : S1, mor (a * b) = mor a * mor b)
+structure morphism (S1 S2 : Semigroup) where
+  mor : S1 → S2
+  resp_mul : ∀ a b : S1, mor (a * b) = mor a * mor b
 
 --#check @morphism.mor
 
-instance morphism_to_fun (S1 S2 : Semigroup) : has_coe_to_fun (morphism S1 S2) :=
-  {F := λ _, S1 → S2, coe := λ m, m.mor}
+instance morphism_to_fun (S1 S2 : Semigroup) :
+    CoeFun (morphism S1 S2) (fun _ => S1 → S2) := ⟨fun m => m.mor⟩
 
-lemma resp_mul {S1 S2 : Semigroup} (f : morphism S1 S2) (a b : S1) :
+theorem resp_mul {S1 S2 : Semigroup} (f : morphism S1 S2) (a b : S1) :
   f (a * b) = f a * f b := f.resp_mul a b
 
-lemma L1 (S1 S2 : Semigroup) (f : morphism S1 S2) (a : S1) :
-  f (a * a * a) = f a * f a * f a := calc
-    f (a * a * a) = f (a * a) * f a : by rw resp_mul
-      ...         = f a * f a * f a : by rw resp_mul
+theorem L1 (S1 S2 : Semigroup) (f : morphism S1 S2) (a : S1) :
+    f (a * a * a) = f a * f a * f a := calc
+  f (a * a * a) = f (a * a) * f a := by rw [resp_mul]
+  _ = f a * f a * f a             := by rw [resp_mul]
 
 --#check @L1
 --set_option pp.coercions false

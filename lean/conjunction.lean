@@ -1,27 +1,29 @@
 
-lemma L1 : ∀ (p q:Prop), p → q → p ∧ q :=
-  λ p q hp hq, and.intro hp hq
+theorem L1 : ∀ (p q : Prop), p → q → p ∧ q :=
+  fun p q (hp : p) (hq : q) => And.intro hp hq
 
-lemma L2 : ∀ (p q:Prop), p ∧ q → p :=
-  λ p q h, and.elim_left h
+-- The old and.elim_left / and.elim_right names are now And.left / And.right.
+theorem L2 : ∀ (p q : Prop), p ∧ q → p :=
+  fun p q (h : p ∧ q) => And.left h
 
-lemma L2' : ∀ (p q:Prop), p ∧ q → p :=
-  λ p q h, and.left h
+theorem L2' : ∀ (p q : Prop), p ∧ q → p :=
+  fun p q (h : p ∧ q) => And.left h
 
-lemma L3 : ∀ (p q:Prop), p ∧ q → q :=
-  λ p q h, and.elim_right h
+theorem L3 : ∀ (p q : Prop), p ∧ q → q :=
+  fun p q (h : p ∧ q) => And.right h
 
-lemma L3' : ∀ (p q:Prop), p ∧ q → q :=
-  λ p q h, and.right h
+theorem L3' : ∀ (p q : Prop), p ∧ q → q :=
+  fun p q (h : p ∧ q) => And.right h
 
-lemma L4 : ∀ (p q:Prop), p ∧ q → q ∧ p :=
-  λ p q h, and.intro (and.right h) (and.left h)
+theorem L4 : ∀ (p q : Prop), p ∧ q → q ∧ p :=
+  fun p q (h : p ∧ q) => And.intro (And.right h) (And.left h)
 
-lemma L4' : ∀ (p q:Prop), p ∧ q → q ∧ p :=
-  λ p q h, ⟨(and.right h),(and.left h)⟩   -- \langle, \rangle, or \< \>
+theorem L4' : ∀ (p q : Prop), p ∧ q → q ∧ p :=
+  fun p q (h : p ∧ q) => ⟨(And.right h), (And.left h)⟩ -- \langle, \rangle, or \< \>
 
-lemma L4'' : ∀ (p q:Prop), p ∧ q → q ∧ p :=
-  λ p q h, (|(and.right h),(and.left h)|) 
+-- The old ASCII constructor notation (| ... , ... |) is now written ⟨... , ...⟩.
+theorem L4'' : ∀ (p q : Prop), p ∧ q → q ∧ p :=
+  fun p q (h : p ∧ q) => ⟨(And.right h), (And.left h)⟩
 
 
 --#check L1
@@ -33,20 +35,17 @@ lemma L4'' : ∀ (p q:Prop), p ∧ q → q ∧ p :=
 --#check L4'
 --#check L4''
 
-variable l : list ℕ
+variable (l : List Nat)
 
---#check list.head l
---#check l.head
+-- List.head requires a proof that the list is nonempty; head! works without one.
+--#check List.head! l
+--#check l.head!
 
-lemma L5 : ∀ (p q:Prop), p ∧ q → q ∧ p :=
-  λ p q h, ⟨h.right,h.left⟩
+theorem L5 : ∀ (p q : Prop), p ∧ q → q ∧ p :=
+  fun p q (h : p ∧ q) => ⟨h.right, h.left⟩
 
 --#check L5
 
-lemma L6 : ∀ (p q:Prop), p ∧ q → q ∧ p ∧ q :=
-  λ p q h, ⟨h.right,⟨h.left,h.right⟩⟩
+theorem L6 : ∀ (p q : Prop), p ∧ q → q ∧ p ∧ q :=
+  fun p q (h : p ∧ q) => ⟨h.right, ⟨h.left, h.right⟩⟩
 --#check L6
-
-
-
-

@@ -1,44 +1,51 @@
 universe u
 
 class inductive nonempty2 (α : Sort u) : Prop
-| intro : α → nonempty2
+  | intro : α → nonempty2 α
 
 
---#check @nonempty
+--#check @Nonempty
 --#check @nonempty2
 
-lemma L1 : ∀ {α : Type u}, nonempty α ↔ ∃ (x:α), true :=
-begin
-  intros α, split; intros H; cases H with x,
-    {existsi x, constructor},
-    {constructor, exact x}
-end
+theorem L1 : ∀ {α : Type u}, Nonempty α ↔ ∃ (_x : α), True := by
+  intro α
+  constructor
+  · intro H
+    cases H with
+    | intro x => exact ⟨x, True.intro⟩
+  · intro H
+    cases H with
+    | intro x _ => exact ⟨x⟩
 
-axiom choice2 {α : Sort u} : nonempty α → α
+axiom choice2 {α : Sort u} : Nonempty α → α
 
 --#check @choice2
---open classical
+--open Classical
 --#check @choice
 
-noncomputable theorem indefinite_description2 {α : Sort u} (p : α → Prop) : (∃ x, p x) → {x // p x} :=
-begin
-  intros H, apply classical.choice,
-  cases H with x H /- now possible -/, constructor, constructor, exact H
-end
+-- This returns data, so Lean 4 requires a definition rather than a theorem.
+noncomputable def indefinite_description2 {α : Sort u} (p : α → Prop) :
+    (∃ x, p x) → {x // p x} := by
+  intro H
+  apply Classical.choice
+  cases H with
+  | intro x H => exact ⟨⟨x, H⟩⟩ /- now possible -/
 
-noncomputable def some2 {α : Sort u} {p : α → Prop} (H:∃ x, p x) : α :=
-  subtype.val (classical.indefinite_description p H)
+noncomputable def some2 {α : Sort u} {p : α → Prop} (H : ∃ x, p x) : α :=
+  Subtype.val (Classical.indefiniteDescription p H)
 
-theorem some_spec {α : Sort u} {p : α → Prop} (H: ∃ x, p x) : p (classical.some H) :=
-  subtype.property (classical.indefinite_description p H)
+theorem some_spec {α : Sort u} {p : α → Prop} (H : ∃ x, p x) :
+    p (Classical.choose H) :=
+  Subtype.property (Classical.indefiniteDescription p H)
 
 
-noncomputable theorem inhabited_of_nonempty {α : Type u} : nonempty α → inhabited α :=
-begin
-  intros H, apply classical.choice,
-  cases H with x /- now possible -/, constructor, constructor, exact x
-end
+-- Inhabited is data too, not a proposition.
+@[instance_reducible]
+noncomputable def inhabited_of_nonempty {α : Type u} : Nonempty α → Inhabited α := by
+  intro H
+  apply Classical.choice
+  cases H with
+  | intro x => exact ⟨⟨x⟩⟩ /- now possible -/
 
---#check @classical.strong_indefinite_description
---#check @classical.epsilon
-
+--#check @Classical.strongIndefiniteDescription
+--#check @Classical.epsilon
