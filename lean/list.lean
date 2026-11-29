@@ -1,69 +1,50 @@
 namespace hidden1
-
 universe u
 
-constant list : Type u → Type u
-
-constant cons   : Π α : Type u, α → list α → list α
-constant nil    : Π α : Type u, list α
-constant head   : Π α : Type u, list α → α
-constant tail   : Π α : Type u, list α → list α
-constant append : Π α : Type u, list α → list α → list α
-
+-- Deliberate abstract list interface: Lean 3 `constant` is Lean 4 `axiom`.
+axiom list : Type u → Type u
+axiom cons   : ∀ α : Type u, α → list α → list α
+axiom nil    : ∀ α : Type u, list α
+axiom head   : ∀ α : Type u, list α → α
+axiom tail   : ∀ α : Type u, list α → list α
+axiom append : ∀ α : Type u, list α → list α → list α
 end hidden1
 
-
-open list
-open nat
-
+open List
+open Nat
 --#check [1,2,3,4,5]
 
-
-
-lemma L1 : ∀ (p : ℕ -> Prop), p 0 → (∀ n, p (succ n)) → ∀ n, p n :=
-  assume p H0 H1 n,
-    begin
-      cases n with n,
-        apply H0,
-        apply H1
-    end
-
+theorem L1 : ∀ (p : Nat → Prop), p 0 → (∀ n, p (succ n)) → ∀ n, p n :=
+  fun p H0 H1 n => by
+    cases n with
+    | zero => exact H0
+    | succ n => exact H1 n
 --#check L1
 
-
-lemma L2 : ∀ (n : ℕ), n ≠ 0 → succ (pred n) = n :=
-  assume n H,
-    begin
-      cases n with n,
-      { apply (absurd rfl H) },
-      { reflexivity }
-    end
-
+theorem L2 : ∀ (n : Nat), n ≠ 0 → succ (pred n) = n :=
+  fun n H => by
+    cases n with
+    | zero => exact absurd rfl H
+    | succ n => rfl
 --#check L2
 
-def f (n : ℕ) : ℕ :=
-  begin
-    cases n with n,
-      {exact 3},
-      {exact 7}
-  end
-
+def f (n : Nat) : Nat := by
+  cases n with
+  | zero => exact 3
+  | succ n => exact 7
 --#check f
 
 universe u
 
-def tuple (α : Type u) (n : ℕ) :=
-  { l : list α // list.length l = n}
+def tuple (α : Type u) (n : Nat) :=
+  { l : List α // List.length l = n }
 
-variables {α : Type u} {n : ℕ}
+variable {α : Type u} {n : Nat}
 
-def g {n : ℕ} (t : tuple α n) : ℕ :=
-  begin
-    cases n, exact 3, exact 7
-  end
+def g {n : Nat} (_t : tuple α n) : Nat := by
+  cases n
+  · exact 3
+  · exact 7
 
-def my_tuple : tuple ℕ 3 := ⟨ [0,1,2], rfl⟩
-
-
+def my_tuple : tuple Nat 3 := ⟨[0,1,2], rfl⟩
 example : g my_tuple = 7 := rfl
-

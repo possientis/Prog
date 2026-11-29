@@ -1,4 +1,4 @@
-universes u v
+universe u v
 
 axiom funext2 : ∀ {α : Sort u} {β : α → Sort v} {f g : ∀ (x:α), β x},
   (∀ (x:α), f x = g x) → f = g
@@ -7,21 +7,23 @@ axiom funext2 : ∀ {α : Sort u} {β : α → Sort v} {f g : ∀ (x:α), β x},
 --#check @funext
 
 
-lemma L1 : Prop = Sort 0 := rfl
-lemma L2 : Type u = Sort (u + 1) := rfl
+theorem L1 : Prop = Sort 0 := rfl
+theorem L2 : Type u = Sort (u + 1) := rfl
 
 
-def f₁ (x : ℕ) := x
-def f₂ (x : ℕ) := 0 + x
+def f₁ (x : Nat) := x
+def f₂ (x : Nat) := 0 + x
 
-lemma feq : f₁ = f₂ :=
-begin
-  apply funext, intros x, symmetry, apply zero_add
-end
+theorem feq : f₁ = f₂ :=
+by
+  apply funext
+  intro x
+  apply Eq.symm
+  apply Nat.zero_add
 
-def val1 : ℕ := eq.rec_on feq (0 : ℕ)
+def val1 : Nat := Eq.recOn (motive := fun _ _ => Nat) feq (0 : Nat)
 
--- #check @ eq.rec_on
+-- #check @ Eq.recOn
 
 -- complicated !
 -- #reduce val1
@@ -29,18 +31,20 @@ def val1 : ℕ := eq.rec_on feq (0 : ℕ)
 -- evaluates to 0
 -- #eval val1
 
-lemma tteq : (true ∧ true) = true :=
-begin
-  apply propext, split,
-    {intros H, cases H with H1 H2, assumption},
-    {intros H, split; assumption}
-end
+theorem tteq : (True ∧ True) = True :=
+by
+  apply propext
+  constructor
+  · intro H
+    cases H with
+    | intro H1 H2 => assumption
+  · intro H
+    constructor <;> assumption
 
-def val2 : ℕ := eq.rec_on tteq 0
+def val2 : Nat := Eq.recOn (motive := fun _ _ => Nat) tteq 0
 
 -- complicated !
 -- #reduce val2
 
 -- evaluates to 0
 -- #eval val2
-

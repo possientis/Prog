@@ -1,35 +1,36 @@
-mutual inductive even, odd
-with even : ℕ → Prop
-| even_zero : even 0
-| even_succ : ∀ n, odd n → even (n + 1)
-with odd : ℕ → Prop
-| odd_succ : ∀ n, even n → odd (n + 1)
-
+mutual
+  inductive even : Nat → Prop
+  | even_zero : even 0
+  | even_succ : ∀ n, odd n → even (n + 1)
+  inductive odd : Nat → Prop
+  | odd_succ : ∀ n, even n → odd (n + 1)
+end
 
 open even odd
 
-lemma not_odd_zero : ¬ odd 0 :=
-begin
-  intro H, cases H
+theorem not_odd_zero : ¬ odd 0 := by
+  intro H
+  cases H
+
+mutual
+  theorem even_of_odd_succ : ∀ (n : Nat), odd (n + 1) → even n
+  | _, odd_succ _ ne => ne
+
+  theorem odd_of_even_succ : ∀ (n : Nat), even (n + 1) → odd n
+  | _, even_succ _ no => no
 end
-
-mutual lemma even_of_odd_succ, odd_of_even_succ
-with even_of_odd_succ : ∀ (n:ℕ), odd (n + 1) → even n
-| _ (odd_succ _ ne) := ne
-with odd_of_even_succ : ∀ (n:ℕ), even (n + 1) → odd n
-| _ (even_succ _ no) := no
-
 
 universe u
 
 namespace hidden
 
-mutual inductive tree, list_tree (α : Type u)
-with tree : Type u
-| node : α → list_tree → tree
-with list_tree : Type u
-| nil {} : list_tree
-| cons : tree → list_tree → list_tree
+mutual
+  inductive tree (α : Type u) : Type u
+  | node : α → list_tree α → tree α
+  inductive list_tree (α : Type u) : Type u
+  | nil : list_tree α
+  | cons : tree α → list_tree α → list_tree α
+end
 
 open list_tree
 
@@ -37,46 +38,47 @@ open list_tree
 
 end hidden
 
--- nested inductive type, 'tree' appears inside the 'list' type constructor
+-- nested inductive type, 'tree' appears inside the 'List' type constructor
 inductive tree (α : Type u)
-| mk : α → list tree → tree
-
+| mk : α → List (tree α) → tree α
 
 -- mutually recursive definitions of functions
-mutual def beven, bodd
-with beven : ℕ → bool
-| 0       := tt
-| (n + 1) := bodd n
-with bodd : ℕ → bool
-| 0       := ff
-| (n + 1) := beven n
-
-example (n : ℕ) : beven (n + 1) = bodd n  := by simp [beven]
-example (n : ℕ) : bodd  (n + 1) = beven n := by simp [bodd]
-
-lemma even_eq_not_odd : ∀ (n:ℕ), beven n = bnot (bodd n) :=
-begin
-  intro n, induction n with n IH,
-    { simp [bodd, beven] },
-    { simp [beven, bodd], rewrite IH, simp}
+mutual
+  def beven : Nat → Bool
+  | 0     => true
+  | n + 1 => bodd n
+  def bodd : Nat → Bool
+  | 0     => false
+  | n + 1 => beven n
 end
 
+example (n : Nat) : beven (n + 1) = bodd n  := by simp [beven]
+example (n : Nat) : bodd (n + 1) = beven n := by simp [bodd]
+
+theorem even_eq_not_odd : ∀ (n : Nat), beven n = !(bodd n) := by
+  intro n
+  induction n with
+  | zero => simp [bodd, beven]
+  | succ n IH =>
+    simp only [beven, bodd]
+    rw [IH]
+    simp
+
 inductive Term
-| Const : string → Term
-| App   : string → list Term → Term
+| Const : String → Term
+| App   : String → List Term → Term
 
 open Term
 
-mutual def numConsts, numConstsLst
-with numConsts : Term → ℕ
-| (Const _)  := 1
-| (App _ ts) := numConstsLst ts
-with numConstsLst : list Term → ℕ
-| [] := 0
-| (t :: ts) := numConsts t + numConstsLst ts
+mutual
+  def numConsts : Term → Nat
+  | Const _  => 1
+  | App _ ts => numConstsLst ts
+  def numConstsLst : List Term → Nat
+  | [] => 0
+  | t :: ts => numConsts t + numConstsLst ts
+end
 
 def ex1 : Term := App "f" [App "g" [Const "x"], Const "y"]
 
 --#eval numConsts ex1
-
-

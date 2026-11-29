@@ -1,17 +1,15 @@
 variable {α : Type}
 
-def isPrefix (xs : list α) (ys : list α) : Prop :=
-  ∃ (t : list α), xs ++ t = ys
+def isPrefix (xs : List α) (ys : List α) : Prop :=
+  ∃ (t : List α), xs ++ t = ys
 
-instance list_has_le : has_le (list α) := ⟨isPrefix⟩
+instance list_has_le : LE (List α) := ⟨isPrefix⟩
 
-lemma list.isPrefixRelf : ∀ (xs : list α), xs ≤ xs :=
-  assume xs, ⟨[], by simp⟩
+theorem List.isPrefixRelf : ∀ (xs : List α), xs ≤ xs :=
+  fun xs => ⟨[], by simp⟩
 
 section
-local attribute [instance] list_has_le
+attribute [local instance] list_has_le
 
-lemma foo (xs : list α): xs ≤ xs := ⟨[], by simp⟩
+theorem foo (xs : List α) : xs ≤ xs := ⟨[], by simp⟩
 end
-
-

@@ -1,28 +1,27 @@
-lemma L1 : ∀ (p q:Prop), (p → q) → ¬q → ¬p :=
-  λ p q h nq hp, nq (h hp)
+theorem L1 : ∀ (p q : Prop), (p → q) → ¬q → ¬p :=
+  fun p q (h : p → q) nq hp => nq (h hp)
 
 --#check L1
 
-lemma L1' : ∀ (p q:Prop), (p → q) → ¬q → ¬p :=
-  λ p q hpq hnq,
-    assume hp : p,
-    show false, from hnq (hpq hp)
+theorem L1' : ∀ (p q : Prop), (p → q) → ¬q → ¬p :=
+  fun p q (hpq : p → q) hnq =>
+    fun hp : p =>
+    show False from hnq (hpq hp)
 
 --#check L1'
 
 
-lemma L2 : ∀ (p q:Prop), p → ¬p → q :=
-  λ p q hp hnp, false.elim (hnp hp)
-
+theorem L2 : ∀ (p q : Prop), p → ¬p → q :=
+  fun p q (hp : p) hnp => show q from False.elim (hnp hp)
 
 --#check L2
 
-lemma L2' : ∀ (p q:Prop), p → ¬p → q :=
-  λ p q hp hnp, absurd hp hnp
+theorem L2' : ∀ (p q : Prop), p → ¬p → q :=
+  fun p q (hp : p) hnp => show q from absurd hp hnp
 
 --#check L2'
 
-lemma L3 : ∀ (p q r:Prop), ¬p → q → (q → p) → r :=
-  λ p q r hnp hq hqp, absurd (hqp hq) hnp
+theorem L3 : ∀ (p q r : Prop), ¬p → q → (q → p) → r :=
+  fun p q r (hnp : ¬p) (hq : q) hqp => show r from absurd (hqp hq) hnp
 
 --#check L3

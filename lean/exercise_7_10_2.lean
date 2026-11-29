@@ -1,101 +1,94 @@
 namespace hidden
 
-open list
+open List
 
 universe u
 
-def length {α : Type u} (xs : list α) : ℕ :=
-  begin
-    induction xs with x xs n,
-      {exact 0},
-      {exact (n + 1)}
-  end
+-- Structural equations preserve the original inductive definitions and
+-- allow Lean 4 to generate executable code.
+def length {α : Type u} (xs : List α) : Nat :=
+  match xs with
+  | [] => 0
+  | _ :: xs => length xs + 1
 
 --#check @length
 
-def reverse {α : Type u} (xs : list α) : list α :=
-  begin
-    induction xs with x xs rs,
-      {exact []},
-      {exact (rs ++ [x])}
-  end
+def reverse {α : Type u} (xs : List α) : List α :=
+  match xs with
+  | [] => []
+  | x :: xs => reverse xs ++ [x]
 
+theorem length_app : ∀ (α : Type u) (xs ys : List α),
+    length (xs ++ ys) = length xs + length ys := by
+  intro α xs ys
+  induction xs with
+  | nil =>
+    calc
+      length ([] ++ ys) = length ys := by rfl
+      _ = 0 + length ys := by rw [Nat.zero_add]
+      _ = length [] + length ys := by rfl
+  | cons x xs IH =>
+    calc
+      length ((x :: xs) ++ ys) = length (x :: (xs ++ ys)) := by rfl
+      _ = length (xs ++ ys) + 1 := by rfl
+      _ = length xs + length ys + 1 := by rw [IH]
+      _ = length xs + (length ys + 1) := by rw [Nat.add_assoc]
+      _ = length xs + (1 + length ys) := by rw [Nat.add_comm 1]
+      _ = length xs + 1 + length ys := by rw [Nat.add_assoc]
+      _ = length (x :: xs) + length ys := by rfl
 
+theorem length_rev : ∀ (α : Type u) (xs : List α),
+    length (reverse xs) = length xs := by
+  intro α xs
+  induction xs with
+  | nil =>
+    calc
+      length (reverse []) = length [] := by rfl
+  | cons x xs IH =>
+    calc
+      length (reverse (x :: xs)) = length (reverse xs ++ [x]) := by rfl
+      _ = length (reverse xs) + length [x] := by rw [length_app]
+      _ = length xs + length [x] := by rw [IH]
+      _ = length xs + 1 := by rfl
+      _ = length (x :: xs) := by rfl
 
-lemma length_app : ∀ (α : Type u) (xs ys : list α),
-  length (xs ++ ys) = length xs + length ys :=
-  assume α xs ys,
-    begin
-      induction xs with x xs IH,
-        {by calc
-          length ([] ++ ys) = length ys             : by refl
-                 ...        = 0 + length ys         : by rw zero_add
-                 ...        = length [] + length ys : by refl},
-        {by calc
-          length ((x :: xs) ++ ys) = length (x :: (xs ++ ys))     : by refl
-                     ...           = length (xs ++ ys) + 1        : by refl
-                     ...           = length xs + length ys + 1    : by rw IH
-                     ...           = length xs + (length ys + 1)  : by rw add_assoc
-                     ...           = length xs + (1 + length ys)  : by rw (add_comm 1)
-                     ...           = length xs + 1 + length ys    : by rw add_assoc
-                     ...           = length (x :: xs) + length ys : by refl}
-    end
+theorem rev_app : ∀ {α : Type u} (xs ys : List α),
+    reverse (xs ++ ys) = reverse ys ++ reverse xs := by
+  intro α xs
+  induction xs with
+  | nil =>
+    intro ys
+    calc
+      reverse ([] ++ ys) = reverse ys := by rfl
+      _ = reverse ys ++ [] := by rw [List.append_nil]
+  | cons x xs IH =>
+    intro ys
+    calc
+      reverse ((x :: xs) ++ ys) = reverse (x :: (xs ++ ys)) := by rfl
+      _ = reverse (xs ++ ys) ++ [x] := by rfl
+      _ = (reverse ys ++ reverse xs) ++ [x] := by rw [IH]
+      _ = reverse ys ++ (reverse xs ++ [x]) := by rw [List.append_assoc]
+      _ = reverse ys ++ reverse (x :: xs) := by rfl
 
-lemma length_rev : ∀ (α : Type u) (xs : list α),
-  length (reverse xs) = length xs :=
-  assume α xs,
-    begin
-      induction xs with x xs IH,
-        {by calc
-          length (reverse []) = length [] : by refl},
-        {by calc
-          length (reverse (x :: xs))=length (reverse xs ++ [x])      :by refl
-                 ...                =length (reverse xs) + length [x]:by rw length_app
-                 ...                =length xs + length [x]          :by rw IH
-                 ...                =length xs + 1                   :by refl
-                 ...                =length (x :: xs)                :by refl}
-    end
-
-lemma rev_app : ∀ {α : Type u} (xs ys : list α),
-  reverse (xs ++ ys) = reverse ys ++ reverse xs :=
-  assume α xs,
-    begin
-      induction xs with x xs IH,
-        {assume ys,
-          by calc
-            reverse ([] ++ ys) = reverse ys       : by refl
-                    ...        = reverse ys ++ [] : by rw append_nil},
-        {assume ys,
-          by calc
-            reverse ((x :: xs) ++ ys)
-                    = reverse (x :: (xs ++ ys))           : by refl
-            ...     = reverse (xs ++ ys) ++ [x]           : by refl
-            ...     = (reverse ys ++ reverse xs) ++ [x]   : by rw IH
-            ...     = reverse ys ++ (reverse xs ++ [x])   : by rw append_assoc
-            ...     = reverse ys ++ reverse (x :: xs)     : by refl}
-    end
-
-lemma rev_rev : ∀ { α : Type u} (xs : list α),
-  reverse (reverse xs) = xs :=
-  assume α xs,
-    begin
-      induction xs with x xs IH,
-        {by calc
-          @reverse α (reverse []) = reverse nil : by refl
-                  ...             = []          : by refl},
-        {by calc
-          reverse (reverse (x :: xs))
-                  = reverse (reverse xs ++ [x])         : by refl
-            ...   = reverse [x] ++ reverse (reverse xs) : by rw rev_app
-            ...   = reverse [x] ++ xs                   : by rw IH
-            ...   = reverse (x :: []) ++ xs             : by refl
-            ...   = (reverse [] ++ [x]) ++ xs           : by refl
-            ...   = ([] ++ [x]) ++ xs                   : by refl
-            ...   = [x] ++ xs                           : by refl
-            ...   = (x :: []) ++ xs                     : by refl
-            ...   = x :: ([] ++ xs)                     : by refl
-            ...   = x :: xs                             : by refl}
-    end
-
+theorem rev_rev : ∀ {α : Type u} (xs : List α),
+    reverse (reverse xs) = xs := by
+  intro α xs
+  induction xs with
+  | nil =>
+    calc
+      @reverse α (reverse []) = reverse nil := by rfl
+      _ = [] := by rfl
+  | cons x xs IH =>
+    calc
+      reverse (reverse (x :: xs)) = reverse (reverse xs ++ [x]) := by rfl
+      _ = reverse [x] ++ reverse (reverse xs) := by rw [rev_app]
+      _ = reverse [x] ++ xs := by rw [IH]
+      _ = reverse (x :: []) ++ xs := by rfl
+      _ = (reverse [] ++ [x]) ++ xs := by rfl
+      _ = ([] ++ [x]) ++ xs := by rfl
+      _ = [x] ++ xs := by rfl
+      _ = (x :: []) ++ xs := by rfl
+      _ = x :: ([] ++ xs) := by rfl
+      _ = x :: xs := by rfl
 
 end hidden

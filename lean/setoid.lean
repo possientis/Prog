@@ -1,101 +1,99 @@
 universe u
 
-class setoid2 (α : Sort u) : Sort (max 1 u) :=
-  (r : α → α → Prop) (iseqv : equivalence r)
+class setoid2 (α : Sort u) : Sort (max 1 u) where
+  r : α → α → Prop
+  iseqv : Equivalence r
 
---#check @setoid
+--#check @Setoid
 --#check @setoid2
---#check (@setoid.iseqv α s).left
+-- Lean 4 Equivalence has named fields, rather than nested conjunctions:
+--#check @Equivalence.refl
+--#check @Quot
 
---#check @quot
-
-def quotient2 {α : Sort u} (s : setoid α) := @quot α setoid.r
-
---#check @quotient
+def quotient2 {α : Sort u} (s : Setoid α) := @Quot α s.r
+--#check @Quotient
 --#check @quotient2
-
---#check @quotient.mk
---#check @quotient.ind
---#check @quotient.lift   -- ≈ is \~~ or \approx
---#check @quotient.sound  -- ⟦ is \[[ , ⟧ is \]]
---#check @quotient.exact
+--#check @Quotient.mk
+--#check @Quotient.ind
+--#check @Quotient.lift   -- ≈ is \~~ or \approx
+--#check @Quotient.sound  -- ⟦ is \[[ , ⟧ is \]]
+--#check @Quotient.exact
 
 def eqv {α : Type u} (p₁ p₂ : α × α) : Prop :=
   (p₁.1 = p₂.1 ∧ p₁.2 = p₂.2) ∨ (p₁.1 = p₂.2 ∧ p₁.2 = p₂.1)
+infix:50 " ~ " => eqv
 
-infix `~` := eqv
+theorem eqv_refl : ∀ {α : Type u} {p : α × α}, p ~ p := by
+  intro α p
+  exact Or.inl ⟨rfl, rfl⟩
 
-lemma eqv_refl : ∀ {α : Type u} {p : α × α}, p ~ p :=
-begin
-  intros a p, left, split; reflexivity
-end
+theorem eqv_symm : ∀ {α : Type u} {p q : α × α}, p ~ q → q ~ p := by
+  intro α p q H
+  cases H with
+  | inl H => exact Or.inl ⟨H.1.symm, H.2.symm⟩
+  | inr H => exact Or.inr ⟨H.2.symm, H.1.symm⟩
 
+theorem eqv_trans : ∀ {α : Type u} {p q r : α × α}, p ~ q → q ~ r → p ~ r := by
+  intro α p q r H1 H2
+  cases H1 with
+  | inl H1 =>
+    cases H2 with
+    | inl H2 => exact Or.inl ⟨H1.1.trans H2.1, H1.2.trans H2.2⟩
+    | inr H2 => exact Or.inr ⟨H1.1.trans H2.1, H1.2.trans H2.2⟩
+  | inr H1 =>
+    cases H2 with
+    | inl H2 => exact Or.inr ⟨H1.1.trans H2.2, H1.2.trans H2.1⟩
+    | inr H2 => exact Or.inl ⟨H1.1.trans H2.2, H1.2.trans H2.1⟩
 
-lemma eqv_symm : ∀ {α : Type u} {p q : α × α}, p ~ q → q ~ p :=
-begin
-  intros α p q H, cases H with H H,
-    {cases H with H1 H2, left, split; symmetry; assumption},
-    {cases H with H1 H2, right, split; symmetry; assumption}
-end
+theorem eqv_equivalence : ∀ {α : Type u}, Equivalence (@eqv α) := by
+  intro α
+  exact ⟨fun _ => eqv_refl, eqv_symm, eqv_trans⟩
 
-lemma eqv_trans : ∀ {α : Type u} {p q r : α × α}, p ~ q → q ~ r → p ~ r :=
-begin
-  intros α p q r H1 H2, cases H1 with H1 H1; cases H2 with H2 H2;
-  cases H1 with H1 H3; cases H2 with H2 H4,
-    { left,  split; apply eq.trans; assumption},
-    { right, split; apply eq.trans; assumption},
-    { right, split; apply eq.trans; assumption},
-    { left,  split; apply eq.trans; assumption},
-end
+instance uprod.setoid (α : Type u) : Setoid (α × α) :=
+  Setoid.mk (@eqv α) eqv_equivalence
 
-lemma eqv_equivalence : ∀ {α : Type u}, equivalence (@eqv α) :=
-begin
-  intros α, apply mk_equivalence,
-    { apply eqv_refl},
-    { apply eqv_symm},
-    { apply eqv_trans},
-end
+-- Set of unordered pairs defined as a quotient set.
+def uprod (α : Type u) : Type u := Quotient (uprod.setoid α)
+-- Core Lean 4 uses the explicit quotient constructor here.
+def uprod.mk {α : Type u} (x y : α) : uprod α := Quotient.mk _ (x,y)
+notation "{" x "," y "}" => uprod.mk x y
 
-instance uprod.setoid (α : Type u) : setoid (α × α) :=
-  setoid.mk (@eqv α) (eqv_equivalence)
+theorem L1 : ∀ {α : Type u} (x y : α), { x , y } = { y , x } := by
+  intro α x y
+  apply Quotient.sound
+  exact Or.inr ⟨rfl, rfl⟩
 
--- set of unordered pairs defined as a quotient set
-definition uprod (α : Type u) : Type u := quotient (uprod.setoid α)
-
-definition uprod.mk {α : Type u} (x y : α) : uprod α := ⟦(x,y)⟧
-
-notation `{` x `,` y `}` := uprod.mk x y
-
-lemma L1 : ∀ {α : Type u} (x y : α), { x , y } = { y , x } :=
-begin
-  intros α x y, apply quotient.sound, right, split; reflexivity
-end
-
-private definition mem_fn {α : Type u} (x : α) (p : α × α) : Prop :=
+private def mem_fn {α : Type u} (x : α) (p : α × α) : Prop :=
   match p with
-    (x₁,x₂) := x = x₁ ∨ x = x₂
-  end
+  | (x₁,x₂) => x = x₁ ∨ x = x₂
 
-private lemma mem_swap : ∀ {α : Type u} (x : α) (p : α × α),
-  mem_fn x p = mem_fn x (p.2,p.1) :=
-begin
-  intros α x p, cases p with x₁ x₂, apply propext, split; intros H; cases H with H H,
-  {right, assumption},
-  {left, assumption},
-  {right, assumption},
-  {left, assumption}
-end
+private theorem mem_swap : ∀ {α : Type u} (x : α) (p : α × α),
+  mem_fn x p = mem_fn x (p.2,p.1) := by
+  intro α x p
+  apply propext
+  constructor <;> intro H
+  · cases H with
+    | inl H => exact Or.inr H
+    | inr H => exact Or.inl H
+  · cases H with
+    | inl H => exact Or.inr H
+    | inr H => exact Or.inl H
 
-private lemma mem_respect : ∀ {α : Type u} (p₁ p₂ : α × α) (x : α),
-  p₁ ≈ p₂ → mem_fn x p₁ = mem_fn x p₂ :=
-begin
-  intros α p₁ p₂ x H, cases H with H H; cases H with H1 H2,
-    {cases p₁ with x₁ y₁, cases p₂ with x₂ y₂, unfold mem_fn,
-     simp at H1, simp at H2, rewrite H1, rewrite H2},
-    {cases p₂ with x₂ y₂, simp at H1, simp at H2, rewrite ← H1, rewrite ← H2,
-     apply mem_swap}
-end
-
-
-
-
+private theorem mem_respect : ∀ {α : Type u} (p₁ p₂ : α × α) (x : α),
+  p₁ ≈ p₂ → mem_fn x p₁ = mem_fn x p₂ := by
+  intro α p₁ p₂ x H
+  change eqv p₁ p₂ at H
+  cases p₁ with
+  | mk x₁ y₁ =>
+    cases p₂ with
+    | mk x₂ y₂ =>
+      cases H with
+      | inl H =>
+        obtain ⟨H1, H2⟩ := H
+        dsimp at H1 H2
+        simp [mem_fn, H1, H2]
+      | inr H =>
+        obtain ⟨H1, H2⟩ := H
+        dsimp at H1 H2
+        rw [← H1, ← H2]
+        exact mem_swap x (x₁,y₁)

@@ -1,80 +1,78 @@
+import Init.Grind.Ring.Basic
 
-lemma L1 : ∀ (f : ℕ → ℕ) (k : ℕ), f 0 = 0 → k = 0 → f k = 0 :=
-  assume f k H1 H2,
-    begin
-      rw H2,
-      rw H1
-    end
+
+theorem L1 : ∀ (f : Nat → Nat) (k : Nat), f 0 = 0 → k = 0 → f k = 0 :=
+  fun f k H1 H2 =>
+    by
+      rw [H2]
+      rw [H1]
 
 --#check L1
 
-lemma L2 : ∀ (x y : ℕ) (p : nat → Prop) (q : Prop), (q → x = y) → p y → q → p x :=
-  assume x y p q H1 H2 H3,
-    begin
-      rw H1; assumption
-    end
+theorem L2 : ∀ (x y : Nat) (p : Nat → Prop) (q : Prop), (q → x = y) → p y → q → p x :=
+  fun x y p q H1 H2 H3 =>
+    by
+      rw [H1 H3]
+      assumption
 
 --#check L2
 
 
-lemma L3 : ∀ (f : ℕ → ℕ) (a b : ℕ), a = b → f a = 0 → f b = 0 :=
-  assume f a b H1 H2,
-    begin
+theorem L3 : ∀ (f : Nat → Nat) (a b : Nat), a = b → f a = 0 → f b = 0 :=
+  fun f a b H1 H2 =>
+    by
       rw [←H1, H2]
-    end
 
-lemma L4 : ∀ (a b c : ℕ), a + b + c = a + c + b :=
-  assume a b c, by rw [add_assoc, add_comm b, ←add_assoc]
+theorem L4 : ∀ (a b c : Nat), a + b + c = a + c + b :=
+  fun a b c => by rw [Nat.add_assoc, Nat.add_comm b, ←Nat.add_assoc]
 
 --#check L4
 
 
-lemma L5 : ∀ (a b c : ℕ), a + b + c = a + c + b :=
-  assume a b c,
-    begin
-      rw [add_assoc, add_assoc, add_comm b]
-    end
+theorem L5 : ∀ (a b c : Nat), a + b + c = a + c + b :=
+  fun a b c =>
+    by
+      rw [Nat.add_assoc, Nat.add_assoc, Nat.add_comm b]
 
 --#check L5
 
-lemma L6 : ∀ (a b c : ℕ), a + b + c = a + c + b :=
-  assume a b c,
-    begin
-      rw [add_assoc, add_assoc, add_comm _ b]
-    end
+theorem L6 : ∀ (a b c : Nat), a + b + c = a + c + b :=
+  fun a b c =>
+    by
+      rw [Nat.add_assoc, Nat.add_assoc, Nat.add_comm _ b]
 
 --#check L6
 
 
-lemma L7 : ∀ (f : ℕ → ℕ) (a : ℕ), a + 0 = 0 → f a = f 0 :=
-  assume f a H,
-    begin
-      rw add_zero at H,
-      rw H
-    end
+theorem L7 : ∀ (f : Nat → Nat) (a : Nat), a + 0 = 0 → f a = f 0 :=
+  fun f a H =>
+    by
+      rw [Nat.add_zero] at H
+      rw [H]
 
 -- rewrite can be used for Set, not just Prop
 
 universe u
 
-def tuple (α : Type u) (n : ℕ) := { l : list α // list.length l = n}
+def tuple (α : Type u) (n : Nat) := { l : List α // List.length l = n}
 
 --#print tuple
 
 
-def ex1 {α : Type u} (n : ℕ) (H:n = 0) (t:tuple α n) : tuple α 0 :=
-  begin
-    rw H at t, assumption
-  end
+def ex1 {α : Type u} (n : Nat) (H:n = 0) (t:tuple α n) : tuple α 0 :=
+  by
+    rw [H] at t
+    assumption
 
 --#check @ex1
 
-def ex3 {α : Type u} [ring α] (a b c : α) :
+-- Keep this proof as a def, as in the original data-rewriting example.
+set_option linter.defProp false in
+def ex3 {α : Type u} [Lean.Grind.Ring α] (a b c : α) :
   a * 0 + 0 * b + c * 0 + 0 * a = 0 :=
-  begin
-    rw [mul_zero, mul_zero, zero_mul, zero_mul],
-    repeat { rw add_zero }
-  end
+  by
+    rw [Lean.Grind.Semiring.mul_zero, Lean.Grind.Semiring.mul_zero,
+        Lean.Grind.Semiring.zero_mul, Lean.Grind.Semiring.zero_mul]
+    repeat rw [Lean.Grind.Semiring.add_zero]
 
 --#check @ex3
-

@@ -1,24 +1,21 @@
+import Init.Grind.Ring.Basic
+
 universe u
 
-example {α : Type u} [ring α] (a b c : α) :
+example {α : Type u} [Lean.Grind.Ring α] (a b c : α) :
   a * 0 + 0 * b + c * 0 + 0 * a = 0 :=
-  begin
-    rw [mul_zero, mul_zero, zero_mul, zero_mul],
-    repeat { rw add_zero }
-  end
+  by
+    rw [Lean.Grind.Semiring.mul_zero, Lean.Grind.Semiring.mul_zero,
+        Lean.Grind.Semiring.zero_mul, Lean.Grind.Semiring.zero_mul]
+    repeat rw [Lean.Grind.Semiring.add_zero]
 
-def ex2 {α : Type u} [ring α] (a b c : α) :
+-- Keep this proof as a def, as in the original data-rewriting example.
+set_option linter.defProp false in
+def ex2 {α : Type u} [Lean.Grind.Ring α] (a b c : α) :
   a * 0 + 0 * b + c * 0 + 0 * a = 0 :=
-  begin
-    rw [mul_zero, mul_zero, zero_mul, zero_mul],
-    repeat { rw add_zero }
-  end
+  by
+    rw [Lean.Grind.Semiring.mul_zero, Lean.Grind.Semiring.mul_zero,
+        Lean.Grind.Semiring.zero_mul, Lean.Grind.Semiring.zero_mul]
+    repeat rw [Lean.Grind.Semiring.add_zero]
 
-#check @ex2
-
--- why is this failing ?
-/-
-lemma L1 : ∀ {α : Type u} [ring α] (a b c : α),
-  a * 0 + 0 * b + c * 0 + 0 * a = 0 :=
--/
-
+-- #check @ex2

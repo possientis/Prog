@@ -1,89 +1,83 @@
 universe u
 
-def LEM   : Prop := ∀ (A:Prop), A ∨ ¬A
-def IRREL : Prop := ∀ (A:Prop) (p q:A), p = q
+-- Keep the custom WellFounded distinct from Lean 4's built-in declaration.
+namespace WellFoundedStudy
+
+def LEM   : Prop := ∀ (A : Prop), A ∨ ¬ A
+def IRREL : Prop := ∀ (A : Prop) (p q : A), p = q
 
 -- Proof irrelevance is true in Lean by default, unlike Coq
-lemma L1 : IRREL :=
-  assume A p q,
-    begin
-      simp
-    end
+theorem L1 : IRREL := by
+  intro A p q
+  simp
 
-lemma L2 : IRREL := λ (A:Prop) (p:A) (q:A), rfl
+theorem L2 : IRREL := fun (A : Prop) (_p : A) (_q : A) => rfl
 
 inductive Accessible {α : Type u} (r : α → α → Prop) : α → Prop
-| MkAcc : ∀ (x:α), (∀ (y:α), r y x → Accessible y) → Accessible x
+| MkAcc : ∀ (x : α), (∀ (y : α), r y x → Accessible r y) → Accessible r x
 
-def WellFounded {α : Type u} (r : α → α → Prop) : Prop := ∀ (x:α), Accessible r x
+def WellFounded {α : Type u} (r : α → α → Prop) : Prop := ∀ (x : α), Accessible r x
 
-lemma LessThanAccIsAcc : ∀ {α : Type u} (r : α → α → Prop) (x y : α),
-  r y x → Accessible r x → Accessible r y :=
-  assume α r x y R Ax,
-    begin
-      cases Ax with x H,
-      apply H, assumption
-    end
+theorem LessThanAccIsAcc : ∀ {α : Type u} (r : α → α → Prop) (x y : α),
+  r y x → Accessible r x → Accessible r y := by
+  intro α r x y R Ax
+  cases Ax with
+  | MkAcc _ H => exact H y R
 
-open nat
-open has_lt
+theorem AllNatsAccessible : ∀ (n : Nat), Accessible (· < ·) n := by
+  intro n
+  induction n with
+  | zero =>
+    constructor
+    intro n H
+    exact False.elim (Nat.not_lt_zero n H)
+  | succ n IH =>
+    constructor
+    intro m H
+    cases Decidable.em (m = n) with
+    | inl H' => subst m; exact IH
+    | inr H' =>
+      have H1 := Nat.le_of_succ_le_succ H
+      have H2 := Nat.lt_or_eq_of_le H1
+      cases H2 with
+      | inl H2 => exact LessThanAccIsAcc (· < ·) n m H2 IH
+      | inr H2 => exact False.elim (H' H2)
 
-lemma AllNatsAccessible : ∀ (n : ℕ), Accessible (<) n :=
-  assume n,
-    begin
-      induction n with n IH; constructor,
-        {from assume n H, by cases H},
-        {from assume m H, begin cases decidable.em (m = n) with H' H',
-              {rewrite H', assumption},
-              {unfold has_lt.lt at H, unfold nat.lt at H,
-               have H1 := le_of_succ_le_succ H,
-               have H2 := lt_or_eq_of_le H1,
-               cases H2 with H2 H2,
-                 {apply LessThanAccIsAcc, exact H2, assumption},
-                 {have H3 := H' H2, contradiction}
-              }
-        end}
-    end
+theorem LtWellFounded : @WellFounded Nat (· < ·) := by
+  unfold WellFounded
+  intro n
+  apply AllNatsAccessible
 
-lemma LtWellFounded : @WellFounded ℕ (<) :=
-  begin
-    unfold WellFounded,
-      from assume n,
-        begin
-          apply AllNatsAccessible
-        end
-  end
+def Reflexive {α : Type u} (r : α → α → Prop) : Prop :=
+  ∀ (x : α), r x x
 
-def Reflexive  {α : Type u} (r : α → α → Prop) : Prop :=
-  ∀ (x:α), r x x
-
-def AntiSym    {α : Type u} (r : α → α → Prop) : Prop :=
-  ∀ (x y:α), r x y → r y x → x = y
+def AntiSym {α : Type u} (r : α → α → Prop) : Prop :=
+  ∀ (x y : α), r x y → r y x → x = y
 
 def Transitive {α : Type u} (r : α → α → Prop) : Prop :=
-  ∀ (x y z:α), r x y → r y z → r x z
+  ∀ (x y z : α), r x y → r y z → r x z
 
-def Total      {α : Type u} (r : α → α → Prop) : Prop :=
-  ∀ (x y:α), r x y ∨ r y x
+def Total {α : Type u} (r : α → α → Prop) : Prop :=
+  ∀ (x y : α), r x y ∨ r y x
 
 def TotalOrder {α : Type u} (r : α → α → Prop) : Prop :=
   Reflexive r ∧ AntiSym r ∧ Transitive r ∧ Total r
 
 def Minimal {α : Type u} (r : α → α → Prop) (x : α) : Prop :=
-  ∀ (y:α), r y x → x = y.
+  ∀ (y : α), r y x → x = y
 
 inductive Embedding (β α : Type u) : Type u
-| Embed : ∀ (j:β → α), (∀ (x y:β), j x = j y → x = y) → Embedding
+| Embed : ∀ (j : β → α), (∀ (x y : β), j x = j y → x = y) → Embedding β α
 
 open Embedding
 
 def restrict {α β : Type u} : Embedding β α → (α → α → Prop) → (β → β → Prop)
-| (Embed j _) r x y := r (j x) (j y)
+| (Embed j _), r, x, y => r (j x) (j y)
 
 -- Every non-empty subset has a minimal element
 def HasMinProp {α : Type u} (r : α → α → Prop) : Prop :=
-  ∀ (β:Type u) (e:Embedding β α) (y:β), -- non-empty embedding
-    ∃ (z:β), Minimal (restrict e r) z
+  ∀ (β : Type u) (e : Embedding β α) (_y : β), -- non-empty embedding
+    ∃ (z : β), Minimal (restrict e r) z
 
 def WellOrder {α : Type u} (r : α → α → Prop) : Prop :=
   TotalOrder r ∧ HasMinProp r
@@ -92,236 +86,247 @@ def WellOrder {α : Type u} (r : α → α → Prop) : Prop :=
 def strict {α : Type u} (r : α → α → Prop) (x y : α) : Prop :=
   r x y ∧ ¬ x = y
 
-open has_le
+theorem LeReflexive : Reflexive (α := Nat) (· ≤ ·) := by
+  unfold Reflexive
+  exact Nat.le_refl
 
-lemma LeReflexive : Reflexive (@le ℕ _) :=
-  begin unfold Reflexive, apply le_refl, end
+theorem LeAntiSym : AntiSym (α := Nat) (· ≤ ·) := by
+  unfold AntiSym
+  exact fun _ _ => Nat.le_antisymm
 
-lemma LeAntiSym : AntiSym (@le ℕ _) :=
-  begin unfold AntiSym, apply le_antisymm, end
+theorem LeTransitive : Transitive (α := Nat) (· ≤ ·) := by
+  unfold Transitive
+  exact fun _ _ _ => Nat.le_trans
 
-lemma LeTransitive : Transitive (@le ℕ _) :=
-  begin unfold Transitive, apply le_trans, end
+theorem nat_total_order : ∀ (m n : Nat), ¬ m = n → m < n ∨ n < m := by
+  intro m n H
+  cases Decidable.em (m ≤ n) with
+  | inl Hle => exact Or.inl (Nat.lt_of_le_of_ne Hle H)
+  | inr Hle => exact Or.inr (Nat.lt_of_not_ge Hle)
 
-lemma nat_total_order: ∀ (m n : ℕ), ¬m = n → m < n ∨ n < m :=
-begin
-  assume m n H,
-  cases decidable.em (m <= n) with H H,
-    {left, apply lt_of_le_of_ne; assumption},
-    {right, apply lt_of_not_ge, assumption}
-end
+theorem LeTotal : Total (α := Nat) (· ≤ ·) := by
+  unfold Total
+  intro m n
+  cases Decidable.em (m = n) with
+  | inl H => subst m; exact Or.inl (Nat.le_refl n)
+  | inr H =>
+    cases nat_total_order m n H with
+    | inl H => exact Or.inl (Nat.le_of_lt H)
+    | inr H => exact Or.inr (Nat.le_of_lt H)
 
-lemma LeTotal : Total (@le ℕ _) :=
-begin
-  unfold Total, assume m n,
-  cases decidable.em (m = n) with H H,
-    {subst m, left, apply le_refl},
-    {have H := nat_total_order m n H, cases H with H H,
-      {left, apply le_of_lt, assumption},
-      {right, apply le_of_lt, assumption}}
-end
+theorem LeTotalOrder : TotalOrder (α := Nat) (· ≤ ·) := by
+  unfold TotalOrder
+  constructor
+  · apply LeReflexive
+  · constructor
+    · apply LeAntiSym
+    · constructor
+      · apply LeTransitive
+      · apply LeTotal
 
-lemma LeTotalOrder : TotalOrder (@le ℕ _) :=
-begin
-  unfold TotalOrder, split,
-    {apply LeReflexive},
-    {split,
-      {apply LeAntiSym},
-      {split,
-        {apply LeTransitive},
-        {apply LeTotal}}}
-end
+theorem LeHasMinProp : LEM → HasMinProp (α := Nat) (· ≤ ·) := by
+  intro L β e x
+  cases e with
+  | Embed j p =>
+    unfold Minimal restrict
+    generalize E : j x = n
+    have H : j x ≤ n := by rw [E]; exact Nat.le_refl n
+    clear E
+    revert H
+    revert p
+    revert x
+    revert j
+    revert β
+    induction n with
+    | zero =>
+      intro β j x p H
+      refine ⟨x, ?_⟩
+      intro y H'
+      apply p
+      have H1 : j x = 0 := Nat.eq_zero_of_le_zero H
+      have H2 : j y = 0 := Nat.eq_zero_of_le_zero (Nat.le_trans H' H)
+      rw [H1, H2]
+    | succ n IH =>
+      intro β j x p H
+      cases Nat.lt_or_eq_of_le H with
+      | inl H => exact IH β j x p (Nat.le_of_succ_le_succ H)
+      | inr H =>
+        cases L (∃ (y : β), j y ≤ n) with
+        | inl H' =>
+          obtain ⟨x', Hx'⟩ := H'
+          exact IH β j x' p Hx'
+        | inr H' =>
+          refine ⟨x, ?_⟩
+          intro y H0
+          have H1 : j y ≤ n + 1 := by rw [← H]; exact H0
+          cases Nat.lt_or_eq_of_le H1 with
+          | inl H0 =>
+            exact False.elim (H' ⟨y, Nat.le_of_succ_le_succ H0⟩)
+          | inr H0 =>
+            apply p
+            rw [H0, H]
 
-lemma LeHasMinProp : LEM → HasMinProp (@le ℕ _) :=
-begin
-  unfold HasMinProp, assume L β e x, cases e with j p,
-  unfold Minimal, unfold restrict, generalize E:j x = n,
-  have H:j x <= n := begin rewrite E end, clear E,
-  revert H, revert p, revert x, revert j, revert β,
-  induction n with n IH; assume β j x p H,
-    { existsi x, assume y H', apply p,
-      have H1 : j x = 0 := eq_zero_of_le_zero H,
-      have H2 : j y = 0 :=
-        begin
-          apply eq_zero_of_le_zero, apply le_trans, apply H', assumption
-        end,
-      rewrite H1, rewrite H2},
-    { have H' := lt_or_eq_of_le H, clear H, cases H' with H H,
-        { have H' := le_of_succ_le_succ H, clear H, apply IH; assumption},
-        { cases (L (∃ (y:β), j y ≤ n)) with H' H',
-          { clear H, clear x, cases H' with x H, apply IH; assumption},
-          { existsi x, assume y H0, have H1 : j y ≤ succ n,
-            {rewrite <- H, assumption},
-            have H2 := lt_or_eq_of_le H1, clear H0, clear H1, cases H2 with H0 H0,
-              { have H1 := le_of_succ_le_succ H0, clear H0, exfalso,
-                apply H', existsi y, assumption},
-              {apply p, rewrite H0, rewrite H}}}}
-end
-
-
-lemma LeWellOrder : LEM → WellOrder (@le ℕ _) :=
-begin
-  assume L, unfold WellOrder, split,
-    { apply LeTotalOrder},
-    { apply LeHasMinProp, assumption }
-end
+theorem LeWellOrder : LEM → WellOrder (α := Nat) (· ≤ ·) := by
+  intro L
+  unfold WellOrder
+  constructor
+  · apply LeTotalOrder
+  · exact LeHasMinProp L
 
 def NotAccessibleType {α : Type u} (r : α → α → Prop) : Type u :=
-  { x : α // ¬ Accessible r x}
-
-
+  { x : α // ¬ Accessible r x }
 
 def NotAccessibleInj {α : Type u} (r : α → α → Prop) : NotAccessibleType r → α :=
-    subtype.val
+  Subtype.val
 
-lemma NotAccessibleInjInj : ∀ {α : Type u} (r : α → α → Prop),
+theorem NotAccessibleInjInj : ∀ {α : Type u} (r : α → α → Prop),
   ∀ (x y : NotAccessibleType r),
-       NotAccessibleInj r x = NotAccessibleInj r y → x = y :=
-begin
-  assume α r x y H, cases x with x p, cases y with y q,
-  unfold NotAccessibleInj at H, simp at H, revert p q, rewrite H,
-  assume p q, have H':p = q, {simp}, rewrite H'
-end
+    NotAccessibleInj r x = NotAccessibleInj r y → x = y := by
+  intro α r x y H
+  cases x with
+  | mk x p =>
+    cases y with
+    | mk y q =>
+      change x = y at H
+      subst y
+      have H' : p = q := by simp
+      rw [H']
 
 def NotAccessibleEmbedding {α : Type u} (r : α → α → Prop)
   : Embedding (NotAccessibleType r) α := Embed
-      (NotAccessibleInj r)
-      (NotAccessibleInjInj r)
+    (NotAccessibleInj r)
+    (NotAccessibleInjInj r)
 
-lemma WellOrderAllAccessible : ∀ {α : Type u} (r : α → α → Prop),
-  LEM → WellOrder r → ∀ (x:α), Accessible (strict r) x :=
-begin
-  assume α r L H x,
-  unfold WellOrder at H, unfold TotalOrder at H,
-  cases H with H H5,
-  cases H with H1 H,
-  cases H with H2 H,
-  cases H with H3 H4,
-  cases (L (Accessible (strict r) x)) with H H,
-    { assumption },
-    { unfold HasMinProp at H5,
-      generalize Eβ:NotAccessibleType (strict r) = β,
-      unfold NotAccessibleType at Eβ,
-      generalize Ee:NotAccessibleEmbedding (strict r) = e,
-      generalize Ex:subtype.mk x H = x',
-      generalize E:H5 β = H6, clear E, rewrite ← Eβ at H6, clear H5,
-      generalize E:H6 e x' = H7, clear E, clear H6, clear Ex, clear x',
-      clear H, exfalso, clear x, clear Eβ, clear β, cases H7 with x H,
-      cases x with x p, unfold Minimal at H,
-      rewrite ← Ee at H, unfold NotAccessibleEmbedding at H,
-      unfold NotAccessibleInj at H, apply p, constructor,
-      assume y Hy, cases (L (Accessible (strict r) y)) with H' H',
-        { assumption },
-        { generalize Ey:subtype.mk y H' = y',
-          generalize E:(H y') = H5, clear E,
-          rewrite ← Ey at H5, simp at H5, clear H, unfold strict at Hy,
-          cases Hy with H6 H7, clear Ee, clear e,
-          generalize E:H5 H6 = H8, clear E, clear H5, clear Ey, clear y', clear H6,
-          exfalso, apply H7, rewrite H8
-        }
-    }
-end
+theorem WellOrderAllAccessible : ∀ {α : Type u} (r : α → α → Prop),
+  LEM → WellOrder r → ∀ (x : α), Accessible (strict r) x := by
+  intro α r L H x
+  obtain ⟨⟨_H1, _H2, _H3, _H4⟩, H5⟩ := H
+  cases L (Accessible (strict r) x) with
+  | inl H => exact H
+  | inr H =>
+    -- Minimize the embedding of the non-accessible elements.
+    obtain ⟨⟨z, p⟩, Hmin⟩ :=
+      H5 (NotAccessibleType (strict r)) (NotAccessibleEmbedding (strict r)) ⟨x, H⟩
+    exfalso
+    apply p
+    constructor
+    intro y Hy
+    cases L (Accessible (strict r) y) with
+    | inl H' => exact H'
+    | inr H' =>
+      have Hzy : (⟨z, p⟩ : NotAccessibleType (strict r)) = ⟨y, H'⟩ :=
+        Hmin ⟨y, H'⟩ Hy.1
+      have Hzy' : z = y := congrArg Subtype.val Hzy
+      exact False.elim (Hy.2 Hzy'.symm)
 
 -- If r is a well-order, then (strict r) is well-founded
 theorem WellOrderWF : ∀ {α : Type u} (r : α → α → Prop),
-  LEM → WellOrder r → WellFounded (strict r) :=
-begin
-  assume α r L H, unfold WellFounded, apply WellOrderAllAccessible; assumption
-end
+  LEM → WellOrder r → WellFounded (strict r) := by
+  intro α r L H
+  unfold WellFounded
+  exact WellOrderAllAccessible r L H
 
--- acc is defined by Lean
-lemma acc_Accessible : ∀ {α : Type u} (r : α → α → Prop) (x : α),
-  Accessible r x ↔ acc r x :=
-begin
-  assume α r x, split; assume H,
-    { induction H with x H IH, constructor, assume y H', apply IH, assumption},
-    { induction H with x H IH, constructor, assume y H', apply IH, assumption}
-end
+-- Acc is defined by Lean.
+theorem acc_Accessible : ∀ {α : Type u} (r : α → α → Prop) (x : α),
+  Accessible r x ↔ Acc r x := by
+  intro α r x
+  constructor
+  · intro H
+    induction H with
+    | MkAcc x _H IH =>
+      constructor
+      intro y H'
+      exact IH y H'
+  · intro H
+    induction H with
+    | intro x _H IH =>
+      constructor
+      intro y H'
+      exact IH y H'
 
--- well_founded is defined by Lean
-lemma well_founded_WellFounded: ∀ {α : Type u} (r : α → α → Prop),
-  WellFounded r ↔ well_founded r :=
-begin
-  assume α r, split; assume H,
-    { constructor, assume x, rewrite ← acc_Accessible, apply H},
-    { unfold WellFounded, assume x, rewrite acc_Accessible, cases H with H, apply H}
-end
+-- _root_.WellFounded is defined by Lean.
+theorem well_founded_WellFounded : ∀ {α : Type u} (r : α → α → Prop),
+  WellFounded r ↔ _root_.WellFounded r := by
+  intro α r
+  constructor
+  · intro H
+    constructor
+    intro x
+    rw [← acc_Accessible]
+    exact H x
+  · intro H
+    unfold WellFounded
+    intro x
+    rw [acc_Accessible]
+    cases H with
+    | intro H => exact H x
 
-
+set_option linter.defProp false in
 def AccessibleInv2 : ∀ {α : Type u} (r : α → α → Prop) (x : α),
-  Accessible r x → ∀ (y : α), r y x → Accessible r y :=
-begin
-  assume α r x H, cases H, assumption
-end
+  Accessible r x → ∀ (y : α), r y x → Accessible r y := by
+  intro α r x H
+  cases H with
+  | MkAcc _ H => exact H
 
--- same as Coq pretty much
+-- same as Coq pretty much: the explicit pattern-matching version.
+set_option linter.defProp false in
 def AccessibleInv : ∀ {α : Type u} (r : α → α → Prop) (x : α),
-  Accessible r x → ∀ (y:α), r y x → Accessible r y :=
-    λ (α : Type u),
-      λ (r : α → α → Prop),
-        λ (x : α),
-          λ (p : Accessible r x),
-            match p with
-            | ⟨_,q⟩ := q
-            end
-
+  Accessible r x → ∀ (y : α), r y x → Accessible r y :=
+  fun {α : Type u} (r : α → α → Prop) (x : α) (p : Accessible r x) =>
+    match p with
+    | .MkAcc _ q => q
 
 /-
--- The primitive 'fix' does not seem to exist in Lean.
+-- The original primitive-fix attempt has no recursive-call binder:
 def WFRecursion_F : ∀ {α : Type u} (r : α → α → Prop) (c : α → Type u),
-  (∀ (x:α), (∀ (y:α), r y x → c y) → c x) →
-   ∀ (x:α), Accessible r x → c x :=
-     λ (α:Type u),
-       λ (r:α → α → Prop),
-         λ (c:α → Type u),
-           λ (IH:∀ (x:α), (∀(y:α), r y x → c y) → c x),
-             λ (x : α),
-               λ (p:Accessible r x),
-                 IH x (λ (y:α),
-                   λ (H:r y x), _)
+  (∀ (x : α), (∀ (y : α), r y x → c y) → c x) →
+  ∀ (x : α), Accessible r x → c x :=
+  fun {α : Type u} (r : α → α → Prop) (c : α → Type u)
+      (IH : ∀ (x : α), (∀ (y : α), r y x → c y) → c x)
+      (x : α) (p : Accessible r x) =>
+    IH x (fun (y : α) (H : r y x) => _)
+Lean 4 supplies WellFounded.fix (see below); the custom recursor version
+WFRecursion_F retains the direct accessibility-based construction.
 -/
 
 -- Syntax reminder
-def fac : ∀ (α : Type u), ℕ → ℕ
-| α 0 := 1
-| α (succ n) := succ n * fac α n
+def fac : ∀ (_α : Type u), Nat → Nat
+| _, 0 => 1
+| _α, Nat.succ n => Nat.succ n * fac _α n
 
-
-/- This won't work either
+/- The original direct recursive attempt (not an active declaration):
 def WFRecursion_F : ∀ (α : Type u) (r : α → α → Prop) (c : α → Type u),
-  (∀ (x:α), (∀ (y:α), r y x → c y) → c x) →
-  ∀ (x:α), Accessible r x → c x
-| α r c IH x (Accessible.MkAcc _ f) :=
-  IH x (λ (y:α) (H:r y x), WFRecursion_F α r c IH y (f y H))
+  (∀ (x : α), (∀ (y : α), r y x → c y) → c x) →
+  ∀ (x : α), Accessible r x → c x
+| α, r, c, IH, x, Accessible.MkAcc _ f =>
+  IH x (fun y H => WFRecursion_F α r c IH y (f y H))
+The following explicit recursor avoids relying on inferred termination.
 -/
 
---#check @Accessible.rec_on
+-- #check @Accessible.recOn
 
--- Trying again with Accessible.rec_on, woohoo !!
-def WFRecursion_F : ∀ {α : Type u} (r : α → α → Prop) (c : α → Type u),
-  (∀ (x:α), (∀ (y:α), r y x → c y) → c x) →
-   ∀ (x:α), Accessible r x → c x :=
-     λ (α:Type u),
-       λ (r:α → α → Prop),
-         λ (c:α → Type u),
-           λ (IH:∀ (x:α), (∀(y:α), r y x → c y) → c x),
-             λ (x : α),
-               λ (p: Accessible r x),
-                 @Accessible.rec_on α r c x p
-                   (λ(z:α),
-                     λ (f:∀(y:α), r y z → Accessible r y),
-                       λ (g:∀(y:α), r y z → c y),
-                         IH z g)
+-- Trying again with Accessible.recOn, woohoo !!
+-- Like Lean's WellFounded.fixF, elimination from accessibility in Prop
+-- into Type is noncomputable; retain this explicit custom recursor lesson.
+noncomputable def WFRecursion_F : ∀ {α : Type u} (r : α → α → Prop) (c : α → Type u),
+  (∀ (x : α), (∀ (y : α), r y x → c y) → c x) →
+  ∀ (x : α), Accessible r x → c x :=
+  fun {α : Type u} (r : α → α → Prop) (c : α → Type u)
+      (IH : ∀ (x : α), (∀ (y : α), r y x → c y) → c x)
+      (x : α) (p : Accessible r x) =>
+    @Accessible.recOn α r (fun x _ => c x) x p
+      (fun (z : α) (_f : ∀ (y : α), r y z → Accessible r y)
+        (g : ∀ (y : α), r y z → c y) => IH z g)
 
+-- #check @_root_.WellFounded.fix -- counterpart of Fix in Coq
 
---#check @well_founded.fix -- counterpart of Fix in Coq
-
-
-def WFRecursion : ∀ {α:Type u} (r : α → α → Prop),
+noncomputable def WFRecursion : ∀ {α : Type u} (r : α → α → Prop),
   WellFounded r →
   ∀ (c : α → Type u),
-  (∀ (x:α), (∀ (y:α), r y x → c y) → c x) →
-  ∀ (x:α), c x :=
-    λ (α:Type u) (r:α → α → Prop) (H:WellFounded r) (c:α → Type u),
-      λ (IH:∀ (x:α), (∀ (y:α), r y x → c y) → c x),
-        λ (x:α), WFRecursion_F r c IH x (H x)
+  (∀ (x : α), (∀ (y : α), r y x → c y) → c x) →
+  ∀ (x : α), c x :=
+  fun {α : Type u} (r : α → α → Prop) (H : WellFounded r) (c : α → Type u)
+      (IH : ∀ (x : α), (∀ (y : α), r y x → c y) → c x)
+      (x : α) => WFRecursion_F r c IH x (H x)
+
+end WellFoundedStudy

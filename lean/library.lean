@@ -1,50 +1,48 @@
-open nat
+import Init.Grind.Ring.Field
+
+open Nat
 
 #check succ_ne_zero
-#check @mul_zero
-#check @mul_one
-#check @sub_add_eq_add_sub
-#check @le_iff_lt_or_eq
+#check @Nat.mul_zero
+#check @Nat.mul_one
+-- Lean 4's Nat.sub_add_comm states the same conditional truncated-subtraction
+-- law in the opposite equality orientation.
+#check @Nat.sub_add_comm
+#check @Nat.le_iff_lt_or_eq
 
-#check @neg_neg
-#check pred_succ
+-- Generic algebraic inspection uses the full core algebra classes.
+#check @Lean.Grind.AddCommGroup.neg_neg
+#check Nat.pred_succ
 
 #check @lt_of_succ_le
-#check @nat.lt_of_succ_le
+#check @Nat.lt_of_succ_le
+#check @Nat.lt_of_not_ge
+#check @Std.lt_of_le_of_ne
+#check @Nat.add_lt_add_of_lt_of_le
+#check @Nat.add_le_add_left
+#check @Nat.add_le_add_right
 
-#check @lt_of_not_ge
+-- The old mul_inv_self / neg_add_self APIs are cancellation laws here.
+#check @Lean.Grind.Field.mul_inv_cancel
+#check @Lean.Grind.Ring.neg_add_cancel
 
-#check @lt_of_le_of_ne
-#check @add_lt_add_of_lt_of_le
+#check @Prod.mk
+#check @Prod.fst
+#check @Prod.snd
+#check @Prod.rec
+#check @Nat.rec
 
-#check @add_le_add_left
-#check @add_le_add_right
+#check @And.intro
+#check @And.elim
+#check @And.left
+#check @And.right
 
-#check @mul_inv_self
-#check @neg_add_self
+#check @Or.inl
+#check @Or.inr
+#check @Or.elim
 
-#check @prod.mk
-#check @prod.fst
-#check @prod.snd
-#check @prod.rec
-#check @nat.rec
+#check @Exists.intro
+#check @Exists.elim
 
-#check @and.intro
-#check @and.elim
-#check @and.left
-#check @and.right
-
-#check @or.inl
-#check @or.inr
-#check @or.elim
-
-#check @exists.intro
-#check @exists.elim
-
-#check @eq.refl
-#check @eq.subst
-
-
-
-
-
+#check @Eq.refl
+#check @Eq.subst

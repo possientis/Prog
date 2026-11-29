@@ -1,86 +1,86 @@
---#check eq.refl
---#check eq.symm
---#check eq.trans
+--#check Eq.refl
+--#check Eq.symm
+--#check Eq.trans
 
 namespace hidden
 
 universe u
 
---#check @eq.refl.{u}
---#check @eq.symm.{u}
---#check @eq.trans.{u}
+--#check @Eq.refl.{u}
+--#check @Eq.symm.{u}
+--#check @Eq.trans.{u}
 
 
-lemma L1 : 2 + 3 = 5 :=
-  eq.refl _
+theorem L1 : 2 + 3 = 5 :=
+  Eq.refl _
 
 --#check L1
 
-lemma L2 : 2 + 3 = 5 := rfl
+theorem L2 : 2 + 3 = 5 := rfl
 
 --#check L2
 
-lemma L3 : ∀ (α : Type u) (a b : α)(p : α → Prop), a = b → p a → p b
-:= assume α a b p q H, eq.subst q H
+theorem L3 : ∀ (α : Type u) (a b : α)(p : α → Prop), a = b → p a → p b
+:= fun α a b (p : α → Prop) (q : a = b) (H : p a) => Eq.subst q H
 
 --#check L3
 
-lemma L4 : ∀ (α : Type u) (a b : α)(p : α → Prop), a = b → p a → p b
-:= assume α a b p q H, q ▸ H -- \t
+theorem L4 : ∀ (α : Type u) (a b : α)(p : α → Prop), a = b → p a → p b
+:= fun α a b (p : α → Prop) (q : a = b) (H : p a) => q ▸ H -- \t
 
 --#check L4
 
-lemma cong : ∀ {α β : Type u} {x y : α} (f : α → β), x = y → f x = f y
-:= assume α β x y f p, p ▸ rfl
+theorem cong : ∀ {α β : Type u} {x y : α} (f : α → β), x = y → f x = f y
+:= fun {α β} {x y} (f : α → β) (p : x = y) => p ▸ (show f x = f x from rfl)
 
 --#check @cong
 
 
-lemma L5 : ∀ {α β : Type u} {f g : α → β} (x : α) , f = g → f x = g x :=
-begin
-  intros α β f g x p, rw p
-end
+theorem L5 : ∀ {α β : Type u} {f g : α → β} (x : α) , f = g → f x = g x :=
+by
+  intro α β f g x p
+  rw [p]
 
 --#check L5
 
-lemma L6 : ∀ {α β : Type u} {f g : α → β} (x y : α), f = g → x = y → f x = g y :=
-begin
-  intros α β f g x y H1 H2, rw H1, rw H2
-end
+theorem L6 : ∀ {α β : Type u} {f g : α → β} (x y : α), f = g → x = y → f x = g y :=
+by
+  intro α β f g x y H1 H2
+  rw [H1]
+  rw [H2]
 
 --#check L6
 
---#check @congr_arg -- same as cong
---#check @congr_fun
+--#check @congrArg -- same as cong
+--#check @congrFun
 --#check @congr
 
---#check @add_zero
---#check @zero_add 
---#check @mul_one
---#check @one_mul
---#check @neg_add_self
---#check @add_neg_self
---#check @sub_self
---#check @add_comm
---#check @add_assoc
---#check @mul_comm
---#check @mul_assoc
---#check @mul_add
---#check @left_distrib
---#check @add_mul
---#check @right_distrib
---#check @mul_sub
---#check @sub_mul
+-- Lean core exposes these arithmetic inspections for Int (not Lean 3's generic algebra API).
+--#check @Int.add_zero
+--#check @Int.zero_add
+--#check @Int.mul_one
+--#check @Int.one_mul
+--#check @Int.add_left_neg
+--#check @Int.add_right_neg
+--#check @Int.sub_self
+--#check @Int.add_comm
+--#check @Int.add_assoc
+--#check @Int.mul_comm
+--#check @Int.mul_assoc
+--#check @Int.mul_add
+--#check @Int.mul_add
+--#check @Int.add_mul
+--#check @Int.add_mul
+--#check @Int.mul_sub
+--#check @Int.sub_mul
 
 
-lemma L7 : forall (x y z : ℤ), x * (y + z) = x * y + x * z
-:= assume x y z, mul_add x y z
+theorem L7 : forall (x y z : Int), x * (y + z) = x * y + x * z
+:= fun x y z => Int.mul_add x y z
 
 --#check L7
 
 end hidden
-
-
 
 
 

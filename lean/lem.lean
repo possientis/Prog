@@ -1,41 +1,55 @@
-open classical
+open Classical
 
-#check @em
+--#check @em
 
-def U (p : Prop) (x : Prop) : Prop := x = true ∨ p
-def V (p : Prop) (x : Prop) : Prop := x = false ∨ p
+def U (p : Prop) (x : Prop) : Prop := x = True ∨ p
+def V (p : Prop) (x : Prop) : Prop := x = False ∨ p
 
-lemma exU : ∀ (p:Prop), ∃ (x : Prop), U p x :=
-begin
-  intros p, existsi true, left, reflexivity
-end
+theorem exU : ∀ (p : Prop), ∃ (x : Prop), U p x := by
+  intro p
+  exists True
+  left
+  rfl
 
+theorem exV : ∀ (p : Prop), ∃ (x : Prop), V p x := by
+  intro p
+  exists False
+  left
+  rfl
 
-lemma exV : ∀ (p:Prop), ∃ (x : Prop), V p x :=
-begin
-  intros p, existsi false, left, reflexivity
-end
+noncomputable def u (p : Prop) := choose (exU p)
+noncomputable def v (p : Prop) := choose (exV p)
 
-def u (p : Prop) := some (exU p)
-def v (p : Prop) := some (exV p)
+theorem u_def : ∀ (p : Prop), U p (u p) := by
+  intro p
+  exact choose_spec (exU p)
 
-lemma u_def : ∀ (p : Prop), U p (u p) :=
-begin
-  intros p, apply some_spec (exU p)
-end
+theorem v_def : ∀ (p : Prop), V p (v p) := by
+  intro p
+  exact choose_spec (exV p)
 
-lemma v_def : ∀ (p : Prop), V p (v p) :=
-begin
-  intros p, apply some_spec (exV p)
-end
+theorem not_uv_or_p : ∀ (p : Prop), (u p ≠ v p) ∨ p := by
+  intro p
+  cases u_def p with
+  | inl H1 =>
+    cases v_def p with
+    | inl H2 =>
+      left
+      rw [H1, H2]
+      intro H
+      have H3 : True ↔ False := by rw [← H]
+      exact H3.mp True.intro
+    | inr H2 => exact Or.inr H2
+  | inr H1 => exact Or.inr H1
 
-lemma not_uv_or_p : ∀(p:Prop), (u p ≠ v p) ∨ p :=
-begin
-  intros p, cases (u_def p) with H1 H1, cases (v_def p) with H2 H2,
-  { left, rewrite H1, rewrite H2, intros H, have H3 : (true ↔ false),
-    {rewrite <- H}, cases H3 with H3 H4, apply H3, constructor},
-  {right, assumption},
-  {right, assumption}
-end
-
-lemma p_implies_uv : ∀ (p : Prop), p → u p = v p := sorry
+-- Complete the original unfinished proof: under p, U p and V p coincide.
+theorem p_implies_uv : ∀ (p : Prop), p → u p = v p := by
+  intro p hp
+  have hpred : U p = V p := funext fun x =>
+    propext ⟨fun _ => Or.inr hp, fun _ => Or.inr hp⟩
+  have hchoice : ∀ hU hV,
+      @Classical.choose Prop (U p) hU = @Classical.choose Prop (V p) hV := by
+    rw [hpred]
+    intro hU hV
+    rfl
+  exact hchoice (exU p) (exV p)

@@ -1,161 +1,118 @@
-import init.data.list.basic
-open list
+import Init.Data.List.Lemmas
+import Init.Grind.Ring.Basic
+open List
 
-lemma L1 : ∀ (x y z : ℕ), (x + 0) * (0 + y * 1 + z * 0) = x * y :=
-  assume x y z,
-    begin
-      simp
-    end
-
-
+theorem L1 : ∀ (x y z : Nat), (x + 0) * (0 + y * 1 + z * 0) = x * y :=
+  fun x y z => by simp
 --#check L1
 
-
-lemma L2 : ∀ (x y z : ℕ) (p : nat → Prop), p (x * y) → p ((x + 0) * (0 + y * 1 + z * 0)) :=
-  assume x y z p H, by { simp, assumption }
-
+theorem L2 : ∀ (x y z : Nat) (p : Nat → Prop), p (x * y) → p ((x + 0) * (0 + y * 1 + z * 0)) :=
+  fun x y z p H => by simpa using H
 --#check L2
 
 /-
-lemma L3 : ∀ (xs : list ℕ), reverse (xs ++ [1,2,3]) = [3,2,1] ++ reverse xs :=
-  assume xs,
-    begin
-      simp
-    end
- -/
- 
-local attribute [simp] mul_comm mul_assoc mul_left_comm
-lemma L4 : ∀ (x y z w : ℕ), x * y + z * w * x = x * w * z + y * x :=
-  assume x y z w,
-    begin
-      simp
-    end
+theorem L3 : ∀ (xs : List Nat), reverse (xs ++ [1,2,3]) = [3,2,1] ++ reverse xs :=
+  fun xs => by simp
+-/
 
+-- Commutativity/associativity are local simp rules, as in the original.
+-- Addition commutativity is explicit: modern simp does not use it by default.
+attribute [local simp] Nat.mul_comm Nat.mul_assoc Nat.mul_left_comm Nat.add_comm
+
+theorem L4 : ∀ (x y z w : Nat), x * y + z * w * x = x * w * z + y * x :=
+  fun x y z w => by simp
 --#check L4
+--#check @Nat.mul_left_comm
 
---#check @mul_left_comm
-
-
-lemma L5 : ∀ (x y z w : ℕ) (p : ℕ → Prop),
+theorem L5 : ∀ (x y z w : Nat) (p : Nat → Prop),
   p (x * y + z * w * x) → p (x * w * z + y * x) :=
-    assume x y z w p H,
-      begin
-        simp, simp at H, assumption
-      end
-
+    fun x y z w p H => by
+      simp
+      simp at H
+      assumption
 --#check L5
 
+-- Core Lean supplies the full commutative-ring interface in Lean.Grind;
+-- use it instead of the removed Lean 3 `comm_ring` (no Mathlib dependency).
+variable {α : Type} [Lean.Grind.CommRing α]
 
-variables {α : Type} [comm_ring α]
-
-lemma L6 : ∀ (x y z:α), (x - x) * y + z  = z :=
-  assume x y z,
-    begin
-      simp
-    end
-
+theorem L6 : ∀ (x y z : α), (x - x) * y + z = z :=
+  fun x y z => by
+    simp [Lean.Grind.AddCommGroup.sub_self, Lean.Grind.Semiring.zero_mul,
+      Lean.Grind.AddCommMonoid.zero_add]
 --#check @L6
 
+attribute [local simp] Lean.Grind.CommSemiring.mul_comm
+  Lean.Grind.Semiring.mul_assoc Lean.Grind.CommSemiring.mul_left_comm
+  Lean.Grind.Semiring.add_comm
 
-lemma L7 : ∀ (x y z w:α), x * y + z * w * x = x * w * z + y * x :=
-  assume x y z w,
-    begin
-      simp
-    end
-
+theorem L7 : ∀ (x y z w : α), x * y + z * w * x = x * w * z + y * x :=
+  fun x y z w => by simp
 --#check @L7
 
+def f (m n : Nat) : Nat := m + n + m
 
-def f (m n : ℕ) : ℕ := m + n + m
-
-
-lemma L8 : ∀ {m n : ℕ}, n = 1 → 0 = m → (f m n) * m = m :=
-  assume m n H1 H2,
-    begin
-      simp [f, H2.symm]
-    end
-
+theorem L8 : ∀ {m n : Nat}, n = 1 → 0 = m → (f m n) * m = m :=
+  fun {m n} _H1 H2 => by simp [f, H2.symm]
 --#check @L8
 
-lemma L9 : ∀ (f : ℕ → ℕ) (k : ℕ), f 0 = 0 → k = 0 → f k = 0 :=
-  assume f k H1 H2,
-    begin
-      simp [H2, H1]
-    end
-
+theorem L9 : ∀ (f : Nat → Nat) (k : Nat), f 0 = 0 → k = 0 → f k = 0 :=
+  fun f k H1 H2 => by simp [H2, H1]
 --#check L9
 
-lemma L10 : ∀ (f : ℕ → ℕ) (k : ℕ), f 0 = 0 → k = 0 → f k = 0 :=
-  assume f k H1 H2,
-    begin
-      simp *
-    end
-
+theorem L10 : ∀ (f : Nat → Nat) (k : Nat), f 0 = 0 → k = 0 → f k = 0 :=
+  fun f k H1 H2 => by simp_all
 --#check L10
 
-
-lemma L11 : ∀ (u w x y z : ℕ), x = y + z → w = u + x → w = z + y + u :=
-  assume u w x y z H1 H2, by simp *
-
+theorem L11 : ∀ (u w x y z : Nat), x = y + z → w = u + x → w = z + y + u :=
+  fun u w x y z H1 H2 => by simp_all
 --#check L11
 
-lemma L12 : ∀ (p q : Prop), p → (p ∧ q <-> q) :=
-  assume p q Hp, by simp *
-
+theorem L12 : ∀ (p q : Prop), p → (p ∧ q ↔ q) :=
+  fun p q Hp => by simp_all
 --#check L12
 
-
-lemma L13 : ∀ (p q : Prop), p → p ∨ q := assume p q H, by simp *
-
+theorem L13 : ∀ (p q : Prop), p → p ∨ q := fun p q H => by simp_all
 --#check L13
 
-lemma L14 : ∀ (p q r : Prop), p → q → p ∧ (q ∨ r) :=
-  assume p q r Hp Hq, by simp *
-
+theorem L14 : ∀ (p q r : Prop), p → q → p ∧ (q ∨ r) :=
+  fun p q r Hp Hq => by simp_all
 --#check L14
 
-lemma L15 : ∀ (x x' y y' : ℕ),
+theorem L15 : ∀ (x x' y y' : Nat),
   x + 0 = x' → y + 0 = y' → x + y + 0 = x' + y' :=
-    assume x x' y y' Hx Hy,
-      begin
-        simp at Hx, simp at Hy, simp *
-      end
-
+    fun x x' y y' Hx Hy => by
+      simp at Hx
+      simp at Hy
+      simp_all
 --#check L15
 
-lemma L16 : ∀ (x y z u w : ℕ) (p: ℕ → Prop),
+theorem L16 : ∀ (x y z u w : Nat) (p : Nat → Prop),
   x = y + z →
   w = u + x →
   p (z + y + u) →
-  p w := assume x y z u w p H1 H2 H3,
-    begin
-      simp at *, simp *
-    end
-
+  p w := fun x y z u w p H1 H2 H3 => by
+    simp at *
+    simp_all [Nat.add_left_comm]
 --#check L16
 
 universe u
 
-def mk_symm {α : Type} (xs : list α) : list α := xs ++ reverse xs
-
+def mk_symm {α : Type} (xs : List α) : List α := xs ++ reverse xs
 --#check @mk_symm
 
-
-
+-- These remain separate commented exercises, sharing their original name.
 /-
-lemma L17 : ∀ (α:Type) (xs ys:list α), reverse (xs ++ ys) = reverse ys ++ reverse xs :=
-  assume α xs ys,
-    begin
-      induction xs with xs xs,
-        begin simp * end
-    end
+theorem L17 : ∀ (α : Type) (xs ys : List α), reverse (xs ++ ys) = reverse ys ++ reverse xs :=
+  fun α xs ys => by
+    induction xs with
+    | nil => simp
+    | cons x xs ih => simp [ih, List.append_assoc]
 -/
 
 /-
-lemma L17 : ∀ (α : Type) (xs : list α), reverse (mk_symm xs) = mk_symm xs :=
-  assume α xs,
-    begin
-      unfold mk_symm,
-    end
+theorem L17 : ∀ (α : Type) (xs : List α), reverse (mk_symm xs) = mk_symm xs :=
+  fun α xs => by
+    unfold mk_symm
+    simp
 -/
-
