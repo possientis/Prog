@@ -1,13 +1,13 @@
-constants a b : ℤ
-constant f : ℤ → ℤ
-constant g : ℤ → ℤ → ℤ
+-- Lean 4 uses `axiom` for the old `constant` declarations.
+axiom a : Int
+axiom b : Int
+axiom f : Int → Int
+axiom g : Int → Int → Int
 
---#check λ x : ℤ, g (f (g a x)) (g x b)
---#check λ x, g (f (g a x)) (g x b)
+--#check fun x : Int => g (f (g a x)) (g x b)
+--#check fun x => g (f (g a x)) (g x b)
 
-constant Trool : Type
-constants Trool.true Trool.false Trool.maybe : Trool
-
-
-
-
+axiom Trool : Type
+axiom Trool.true : Trool
+axiom Trool.false : Trool
+axiom Trool.maybe : Trool

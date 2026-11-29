@@ -1,4 +1,2 @@
-@[class] structure inhabited2 (α : Type) :=
-  (default : α)
-
-
+@[class] structure inhabited2 (α : Type) where
+  default : α

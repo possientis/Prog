@@ -1,6 +1,2 @@
-lemma L0 : "x" ≠ "y" :=
-begin
-  from dec_trivial  -- remember this, do not use 'cases' tactic on string
-end
-
-
+theorem L0 : "x" ≠ "y" := by
+  decide -- Lean 4 replaces dec_trivial with decide for this decidable goal.
