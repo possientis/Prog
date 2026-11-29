@@ -1,4 +1,0 @@
-builtin_path
-path ${HOME}/Libs/tutorials/_target/deps/mathlib/src
-path ${HOME}/Libs/tutorials/src/solutions
-path .
