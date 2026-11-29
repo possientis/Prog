@@ -30,4 +30,4 @@ $(BUILD_DIR)/Swap.olean: $(BUILD_DIR)/Stmt.olean $(BUILD_DIR)/Subst.olean $(BUIL
 $(BUILD_DIR)/ReducePar.olean: $(BUILD_DIR)/Stmt.olean $(BUILD_DIR)/Reduce.olean
 
 clean:
-	rm -rf -- "$(BUILD_DIR)"
+	@rm -rf -- "$(BUILD_DIR)"
