@@ -44,7 +44,8 @@ syn keyword leanScopeCommand namespace section end open export
 " Term syntax. No special colour for library types (Nat, List, ...):
 " the Rocq file likewise leaves references in types and terms uncoloured.
 syn keyword leanTerm Prop Type Sort
-syn keyword leanTerm fun forall exists let in if then else match with
+syn keyword leanTerm fun forall exists let in if then else match
+syn match leanTerm "\<with\>"
 syn keyword leanTerm do return for while repeat until unless try catch finally
 syn keyword leanTerm from calc show nomatch
 syn match leanTerm "[∀∃λΠΣ→←↔¬∧∨≠≤≥∈∉⊆⊂∪∩×⊕▸]"
@@ -79,6 +80,8 @@ syn keyword leanTactic fail fail_if_success done skip stop try repeat repeat'
 syn keyword leanTactic trace_state trace trace_target trace_message guard_target guard_hyp
 syn keyword leanTactic show_term show_goals set_option
 syn keyword leanTacticKeyword at using only
+" Same-line tactic headers; do not recolour a nested match ... with.
+syn match leanTacticKeyword "\%(\%(\k\|\.\)\@<!\%(rcases\|cases\|cases'\|induction\|induction'\)\>\%(\%(\<\%(match\|with\)\>\|;\|=>\)\@!.\)*\)\@<=\<with\>"
 syn match leanTactic "<;>"
 syn match leanTactic "[·∙]"
 
