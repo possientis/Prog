@@ -66,6 +66,7 @@ echo "testing lean..."
 echo
 
 ./while/test.sh
+./MIL/test.sh
 main
 ./clean.sh
  
