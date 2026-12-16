@@ -8,6 +8,8 @@ syntax on                 " colouring based on syntax
 filetype on
 filetype plugin indent on " auto indentation based on syntax
 
+source ~/Prog/dot/unicode-input.vim
+
 set background=dark
 set wildmenu              " makes tab options visible
 set history=1000          " default is 20
