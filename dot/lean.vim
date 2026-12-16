@@ -23,7 +23,7 @@ syn match leanName "\<\k\+\%(\.\k\+\)*" contains=NONE
 syn region leanEscapedName start="«" end="»" oneline contains=NONE
 
 " Commands and declaration names.
-syn keyword leanCommand prelude import public meta
+syn keyword leanCommand module prelude import public meta
 syn keyword leanCommand namespace section end open export scoped
 syn keyword leanCommand universe universes variable variables parameter parameters
 syn keyword leanCommand include omit attribute set_option initialize builtin_initialize
