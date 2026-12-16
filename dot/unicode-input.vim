@@ -1,11 +1,12 @@
 " Unicode input shortcuts shared by Lean and Rocq buffers.
-" In Insert mode: \< inserts ⟨, and \> inserts ⟩.
+" In Insert mode: \< inserts ⟨, \> inserts ⟩, and \= inserts ≠.
 " Keep symbol input separate from syntax highlighting.
 scriptencoding utf-8
 
 function! s:UnicodeInput() abort
   inoremap <buffer> <Bslash><lt> ⟨
   inoremap <buffer> <Bslash>> ⟩
+  inoremap <buffer> <Bslash>= ≠
 endfunction
 
 augroup unicode_input
