@@ -11,6 +11,7 @@ sudo cp lean.vim /usr/share/vim/vim91/syntax
 sudo cp scheme.vim /usr/share/vim/vim91/syntax
 sudo cp solarized.vim /usr/share/vim/vim91/colors
 
+cp .unicode-input.vim ${HOME}/
 cp .bash_aliases ${HOME}/
 cp .dircolors ${HOME}/
 cp .gdbinit ${HOME}/
