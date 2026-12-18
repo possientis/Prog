@@ -1,5 +1,5 @@
 ---
-- hosts: x86
+- hosts: arm
   remote_user: john
   become: true
   tasks:
@@ -660,7 +660,20 @@
     ansible.builtin.apt:
       name: libmono-system-numerics4.0-cil
 
-  # Fail on Raspberry pi 4
+  # Lean4
+- name : C Lang compiler
+  ansible.builtin.apt:
+    name: clang
+
+- name : GMP
+  ansible.builtin.apt:
+    name: libgmp-dev
+
+- name : UV1
+  ansible.builtin.apt:
+    name: libuv1-dev
+
+  # Fail on Pi ?
 
   - name: Coding - Install Scheme
     ansible.builtin.apt:
