@@ -3,7 +3,7 @@
 
 using namespace std;
 
-extern "C" unsigned short 
+extern "C" unsigned char
 byteFunction(
     int index,
     unsigned char x1, 

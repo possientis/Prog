@@ -10,10 +10,11 @@ gcc, g++, and libc6-dev.
 Current coverage: syscall hello-world, libc write, a printf macro, plus
 assembly, C, and C++ programs calling an assembly function which calls
 printf, and the eight numbered printf argument examples. The extern suite
-also covers the quad (64-bit unsigned long) C and C++ call chains. This is
-not yet a complete port of the x86 suites. The runner reports this limitation
-explicitly; extern dword/word/byte, register, multiplication, carry, and ISA
-examples are not yet ported. The x86-specific hello_32bits compatibility-
+also covers the quad/dword/word/byte C and C++ call chains (64-bit unsigned
+long, 32-bit unsigned int, 16-bit unsigned short, and 8-bit unsigned char).
+This is not yet a complete port of the x86 suites. The runner reports this
+limitation explicitly; register, multiplication, carry, and ISA examples
+are not yet ported. The x86-specific hello_32bits compatibility-
 syscall example has no ARM64 counterpart.
 
 Counterparts:
@@ -31,6 +32,9 @@ Counterparts:
     hello/hello_printf_6.s <-> ../64bits/hello/hello_printf_6.s
     hello/hello_printf_7.s <-> ../64bits/hello/hello_printf_7.s
     extern/quadASMFunction.s <-> ../64bits/extern/quadASMFunction.asm
+    extern/dwordASMFunction.s <-> ../64bits/extern/dwordASMFunction.asm
+    extern/wordASMFunction.s <-> ../64bits/extern/wordASMFunction.asm
+    extern/byteASMFunction.s <-> ../64bits/extern/byteASMFunction.asm
 
 The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.c
@@ -66,29 +70,35 @@ x0-x7, including the format in x0. Unlike the x86 examples numbered 6 and
 pointer and return address in a 16-byte stack frame across the printf call.
 These examples do not yet test passing a ninth argument on the stack.
 
-Extern quad calls
+Extern calls
 
-The extern runner shares these existing sources without changes:
-    ../64bits/extern/quad.c
-    ../64bits/extern/quadFunction.c
-    ../64bits/extern/quad.cpp
-    ../64bits/extern/quadFunction.cpp
+For each name in quad, dword, word, and byte, the extern runner shares:
+    ../64bits/extern/<name>.c
+    ../64bits/extern/<name>Function.c
+    ../64bits/extern/<name>.cpp
+    ../64bits/extern/<name>Function.cpp
 Include them, as well as the shared hello callers, when copying the ARM64
-tests to another machine.
+tests to another machine. The callers are unchanged. byteFunction.cpp's
+return type is corrected to unsigned char, matching its C counterpart and
+the byte interface (it previously declared unsigned short).
 
 The call chains are C -> assembly -> C and C++ -> assembly -> C++.
-quadASMFunction forwards an index and eight unsigned long values to
-quadFunction, which returns the indexed value. The shared callers assert
+Each adapter forwards an index and eight values of its corresponding type
+to its C/C++ helper, which returns the indexed value. The shared callers assert
 that every selection from 1 through 8 returns the original value. Assertions
 remain enabled; any failed assertion or nonzero program status fails the
-suite. The extern runner currently tests quad only, not the narrower types.
+suite. All four widths are tested in both C and C++.
 
-Unlike the numbered printf examples, this function has nine arguments.
-The index arrives in w0, the first seven values in x1-x7, and the last value
+Unlike the numbered printf examples, each extern function has nine arguments.
+The index arrives in w0, the first seven values in the low bits of x1-x7,
+and the last value
 on the stack. The adapter allocates a 32-byte frame, saves x29/x30 at offsets
 16/24, and copies the incoming stack value from offset 32 to outgoing offset
-0 before calling quadFunction. The stack stays 16-byte aligned, register
-arguments are forwarded unchanged, and the result is returned in x0.
+0 before calling its helper. The stack stays 16-byte aligned and register
+arguments are forwarded unchanged. The narrow adapters copy only their
+defined 4/2/1 bytes using ldr/str, ldrh/strh, or ldrb/strb; the rest of the
+8-byte stack argument slot is unspecified padding. Results occupy the low
+64/32/16/8 bits of x0 according to the return type.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;
