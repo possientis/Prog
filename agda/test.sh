@@ -17,8 +17,12 @@ echo
 #echo "hello world test completed successfully"
 #echo
 
-make -j$(nproc --all)
-cat *.tmp
+status=0
+make -j$(nproc --all) || status=$?
+cat aop.tmp vfpa.tmp plfa.tmp
+if [ "$status" -ne 0 ]; then
+    exit "$status"
+fi
 ./clean.sh
 
 echo

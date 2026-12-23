@@ -1,3 +1,5 @@
+.PHONY: all aop.tmp vfpa.tmp plfa.tmp
+
 all: aop.tmp vfpa.tmp plfa.tmp
 
 aop.tmp:  

@@ -4,7 +4,7 @@ module lists where
 import Relation.Binary.PropositionalEquality as Eq
 
 open Eq                         using (_≡_; refl; trans; sym; cong; subst)
-open Eq.≡-Reasoning             using (begin_; _≡⟨⟩_; step-≡; _∎)
+open Eq.≡-Reasoning             using (begin_; step-≡-∣; step-≡-⟩; _∎)
 open import Data.Bool           using (Bool; true; false; T; _∧_; _∨_; not)
 open import Data.Nat            using (ℕ; zero; suc; _≤_; z≤n; s≤s; _+_; _*_; _∸_)
 open import Relation.Nullary    using (Dec; yes; no; ¬_)
@@ -29,7 +29,7 @@ infixr 5 _∷_
 _ : List ℕ
 _ = 0 ∷ 1 ∷ 2 ∷ 3 ∷ []
 
-data List' : Set → Set where
+data List' : Set → Set₁ where
   []'  : ∀ {a : Set} → List' a
   _∷'_ : ∀ {a : Set} → a → List' a → List' a
 

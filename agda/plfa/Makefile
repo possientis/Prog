@@ -1,3 +1,6 @@
+AGDA_STDLIB ?= /usr/share/agda-stdlib/src
+AGDA = agda -i . -i "$(AGDA_STDLIB)"
+
 all:					std.agdai \
 						induction.agdai \
 						relations.agdai \
@@ -14,49 +17,49 @@ all:					std.agdai \
 
 
 std.agdai:				std.agda
-	agda -v0 std.agda
+	$(AGDA) -v0 std.agda
 
 
 induction.agdai: 		induction.agda
-	agda -v0 induction.agda
+	$(AGDA) -v0 induction.agda
 
 
 relations.agdai:		relations.agda
-	agda -v0 relations.agda
+	$(AGDA) -v0 relations.agda
 
 
 bin.agdai:				bin.agda
-	agda -v0 bin.agda
+	$(AGDA) -v0 bin.agda
 
 
 equality.agdai:			equality.agda
-	agda -v0 equality.agda	
+	$(AGDA) -v0 equality.agda
 
 
 isomorphism.agdai:		isomorphism.agda
-	agda -v0 isomorphism.agda
+	$(AGDA) -v0 isomorphism.agda
 
 
 connectives.agdai:		connectives.agda
-	agda -v0 connectives.agda
+	$(AGDA) -v0 connectives.agda
 
 
 negation.agdai:			negation.agda
-	agda -v0 negation.agda
+	$(AGDA) -v0 negation.agda
 
 
 quantifiers.agdai:		quantifiers.agda
-	agda -v0 quantifiers.agda
+	$(AGDA) -v0 quantifiers.agda
 
 
 decidable.agdai:		decidable.agda
-	agda -v0 decidable.agda
+	$(AGDA) -v0 decidable.agda
 
 lists.agdai:			lists.agda
-	agda -v0 lists.agda
+	$(AGDA) -v0 lists.agda
 						
 lambda.agdai:			lambda.agda
-	agda -v0 lambda.agda
+	$(AGDA) -v0 lambda.agda
 	
 properties.agdai:		properties.agda
-	agda -v0 properties.agda
+	$(AGDA) -v0 properties.agda

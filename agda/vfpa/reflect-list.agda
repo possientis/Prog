@@ -35,7 +35,7 @@ is-empty (Cons _ _)    = ff
 is-empty Nil           = tt
 
 -- predicate which expresses that a term is empty
-data IsEmpty {a : Set} : 𝕄 a → Set where
+data IsEmpty {a : Set} : 𝕄 a → Set ℓ₁ where
   EmptyInj : IsEmpty (Inj [])
   EmptyApp : ∀ {r1 r2 : 𝕄 a} → IsEmpty r1 → IsEmpty r2 → IsEmpty (App r1 r2)
   EmptyMap : ∀ {a' : Set} {f : a' → a} {r : 𝕄 a'} → IsEmpty r -> IsEmpty (Map f r )
@@ -98,7 +98,7 @@ small-step (Map f (Cons x r))    = Cons (f x) (Map f r)
 small-step (Map f Nil)           = Nil
 
 -- one step transformation as a predicate
-data SmallStep {a : Set} : 𝕄 a → 𝕄 a → Set where
+data SmallStep {a : Set} : 𝕄 a → 𝕄 a → Set ℓ₁ where
   SmallAppInj  : (xs : 𝕃 a) (r2 : 𝕄 a)
                → IsEmpty r2
                → SmallStep (App (Inj xs) r2) (Inj xs)

@@ -7,7 +7,7 @@ cd ${DIR}
 echo
 echo "testing aop..."
 
-agda filter.agda
+agda -i . -i "${AGDA_STDLIB:-/usr/share/agda-stdlib/src}" filter.agda
 ./clean.sh
 
 echo

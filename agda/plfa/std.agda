@@ -11,16 +11,16 @@ open import Relation.Nullary.Decidable using
   ; ⌊_⌋
   )
 
-open import Relation.Nullary.Negation using
+open import Relation.Nullary.Decidable using
   (¬?)
 
 open import Relation.Nullary.Negation using
   (contraposition)
 
-open import Relation.Nullary.Product using
+open import Relation.Nullary.Decidable using
   (_×-dec_)
 
-open import Relation.Nullary.Sum using
+open import Relation.Nullary.Decidable using
   (_⊎-dec_)
 
 open import Relation.Binary using
@@ -62,7 +62,7 @@ open import Data.Bool using
 
 -- +-identity... cannot type superscript r with \^r, is this due to lean ?
 
-import Relation.Binary.PropositionalEquality.Core as Eq
+import Relation.Binary.PropositionalEquality as Eq
 
 open import Relation.Binary.PropositionalEquality.Core using
   ( _≡_
@@ -76,9 +76,9 @@ open import Relation.Binary.PropositionalEquality.Core using
 
 open Eq.≡-Reasoning using
   ( begin_
-  ; _≡⟨⟩_
+  ; step-≡-∣
   ; _∎
-  ; step-≡
+  ; step-≡-⟩
   )
 
 
