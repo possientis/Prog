@@ -15,3 +15,11 @@ ld -o "$BUILD/hello_syscall" "$BUILD/hello_syscall.o"
 printf 'Hello World!\n' > "$BUILD/expected"
 cmp "$BUILD/expected" "$BUILD/actual"
 cat "$BUILD/actual"
+
+printf 'C program via AArch64 assembly function: '
+as -o "$BUILD/print_string.o" print_string.s
+gcc -Wall -Wextra -Werror ../../64bits/hello/hello_function.c \
+  "$BUILD/print_string.o" -o "$BUILD/hello_function"
+"$BUILD/hello_function" > "$BUILD/actual"
+cmp "$BUILD/expected" "$BUILD/actual"
+cat "$BUILD/actual"

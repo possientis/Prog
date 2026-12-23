@@ -3,20 +3,32 @@ ARM64 assembly examples
 Run ../test.sh to select the native suite automatically, or ./test.sh
 from this directory on an AArch64 Linux machine.
 
-Dependencies: GNU assembler (as), GNU linker (ld), and standard shell tools.
-On Debian these assembler/linker tools are provided by binutils.
+Dependencies: GNU assembler (as), GNU linker (ld), GCC with C library
+development files, and standard shell tools. On Debian, install binutils,
+gcc, and libc6-dev.
 
-Current coverage: syscall hello-world only. This is not yet a complete port
-of the x86 suites. The runner reports this limitation explicitly.
+Current coverage: syscall hello-world and a C program calling an assembly
+function which calls printf. This is not yet a complete port of the x86
+suites. The runner reports this limitation explicitly.
 
 Counterparts:
     hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
+    hello/print_string.s  <-> ../64bits/hello/print_string.s
+
+The C caller is shared, not copied: ../64bits/hello/hello_function.c.
+Keep that file available when copying the ARM64 tests to another machine.
+Only print_string_func is ported from print_string.s; the x86 macro and
+the assembly/C++ callers are not yet ported.
 
 The observable contract is the exact stdout bytes "Hello World!\n" and
-exit status zero. The ARM64 test checks both. Instructions, registers,
-and Linux syscall numbers are architecture-specific.
+exit status zero for both programs. The ARM64 test checks both. The C
+program tests the C -> assembly -> C library call path. print_string_func
+takes its string in x0, passes the format and string in x0 and x1, and
+saves/restores the frame pointer and return address across the printf call
+while maintaining 16-byte stack alignment. Instructions, registers, calling
+conventions, and Linux syscall numbers are architecture-specific.
 
-For this first increment, arm64 mirrors the existing 64bits hierarchy
+The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. File organisation can be revisited after
 reviewing this first pair. The existing 32bits directory remains x86 code;
 32-bit ARM is not currently supported.

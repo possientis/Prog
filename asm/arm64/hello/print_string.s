@@ -1,0 +1,27 @@
+// Behavioural counterpart of 64bits/hello/print_string.s:
+// void print_string_func(const char *s) prints s followed by a newline.
+
+        .section .rodata
+.format:
+        .asciz "%s\n"
+
+        .section .text
+        .p2align 2
+        .global print_string_func
+        .type print_string_func, %function
+        .extern printf
+
+print_string_func:
+        stp x29, x30, [sp, #-16]! // save frame/link registers; keep 16-byte alignment
+        mov x29, sp              // establish this function's frame pointer
+
+        mov x1, x0               // incoming string becomes printf's second argument
+        adrp x0, .format
+        add x0, x0, :lo12:.format // printf's first argument: format string
+        bl printf
+
+        ldp x29, x30, [sp], #16
+        ret
+        .size print_string_func, . - print_string_func
+
+        .section .note.GNU-stack,"",@progbits
