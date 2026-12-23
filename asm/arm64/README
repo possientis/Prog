@@ -3,34 +3,40 @@ ARM64 assembly examples
 Run ../test.sh to select the native suite automatically, or ./test.sh
 from this directory on an AArch64 Linux machine.
 
-Dependencies: GNU assembler (as), GNU linker (ld), GCC with C library
+Dependencies: GNU assembler (as), GNU linker (ld), GCC/G++ with C library
 development files, and standard shell tools. On Debian, install binutils,
-gcc, and libc6-dev.
+gcc, g++, and libc6-dev.
 
-Current coverage: syscall hello-world and a C program calling an assembly
-function which calls printf. This is not yet a complete port of the x86
-suites. The runner reports this limitation explicitly.
+Current coverage: syscall hello-world, plus assembly, C, and C++ programs
+calling an assembly function which calls printf. This is not yet a
+complete port of the x86 suites. The runner reports this limitation
+explicitly.
 
 Counterparts:
     hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
     hello/print_string.s  <-> ../64bits/hello/print_string.s
+    hello/hello_function.s <-> ../64bits/hello/hello_function.s
 
-The C caller is shared, not copied: ../64bits/hello/hello_function.c.
-Keep that file available when copying the ARM64 tests to another machine.
-Only print_string_func is ported from print_string.s; the x86 macro and
-the assembly/C++ callers are not yet ported.
+The C and C++ callers are shared, not copied:
+    ../64bits/hello/hello_function.c
+    ../64bits/hello/hello_function.cpp
+Keep both files available when copying the ARM64 tests to another machine.
+The C++ caller uses extern "C" to refer to the assembly function by its
+unmangled symbol name. Only print_string_func is ported from print_string.s;
+the x86 macro is not yet ported.
 
 The observable contract is the exact stdout bytes "Hello World!\n" and
-exit status zero for both programs. The ARM64 test checks both. The C
-program tests the C -> assembly -> C library call path. print_string_func
+exit status zero for each of the four programs. The ARM64 test checks both
+properties. The function-calling programs exercise assembly/C/C++ ->
+assembly -> C library call paths. The assembly main returns zero to libc,
+rather than making an exit syscall. print_string_func
 takes its string in x0, passes the format and string in x0 and x1, and
 saves/restores the frame pointer and return address across the printf call
 while maintaining 16-byte stack alignment. Instructions, registers, calling
 conventions, and Linux syscall numbers are architecture-specific.
 
 The arm64 directory mirrors the existing 64bits hierarchy
-without moving any x86 sources. File organisation can be revisited after
-reviewing this first pair. The existing 32bits directory remains x86 code;
+without moving any x86 sources. The existing 32bits directory remains x86 code;
 32-bit ARM is not currently supported.
 
 Build products are created in a temporary directory and removed on exit.

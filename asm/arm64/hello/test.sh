@@ -16,10 +16,25 @@ printf 'Hello World!\n' > "$BUILD/expected"
 cmp "$BUILD/expected" "$BUILD/actual"
 cat "$BUILD/actual"
 
-printf 'C program via AArch64 assembly function: '
+printf 'printf via AArch64 assembly function:    '
 as -o "$BUILD/print_string.o" print_string.s
+as -o "$BUILD/hello_function.o" hello_function.s
+gcc "$BUILD/hello_function.o" "$BUILD/print_string.o" \
+  -o "$BUILD/hello_function_asm"
+"$BUILD/hello_function_asm" > "$BUILD/actual"
+cmp "$BUILD/expected" "$BUILD/actual"
+cat "$BUILD/actual"
+
+printf 'C program via AArch64 assembly function: '
 gcc -Wall -Wextra -Werror ../../64bits/hello/hello_function.c \
   "$BUILD/print_string.o" -o "$BUILD/hello_function"
 "$BUILD/hello_function" > "$BUILD/actual"
+cmp "$BUILD/expected" "$BUILD/actual"
+cat "$BUILD/actual"
+
+printf 'C++ program via AArch64 assembly function: '
+g++ -Wall -Wextra -Werror ../../64bits/hello/hello_function.cpp \
+  "$BUILD/print_string.o" -o "$BUILD/hello_function_cpp"
+"$BUILD/hello_function_cpp" > "$BUILD/actual"
 cmp "$BUILD/expected" "$BUILD/actual"
 cat "$BUILD/actual"
