@@ -12,9 +12,9 @@ assembly, C, and C++ programs calling an assembly function which calls
 printf, and the eight numbered printf argument examples. The extern suite
 also covers the quad/dword/word/byte C and C++ call chains (64-bit unsigned
 long, 32-bit unsigned int, 16-bit unsigned short, and 8-bit unsigned char).
-The multiplication suite covers unsigned 8-bit multiplication only.
+The multiplication suite covers unsigned 8-bit and 16-bit multiplication.
 This is not yet a complete port of the x86 suites. The runner reports this
-limitation explicitly; unsigned 16/32/64-bit multiplication, signed
+limitation explicitly; unsigned 32/64-bit multiplication, signed
 multiplication, register, carry, and ISA examples are not yet ported.
 The x86-specific hello_32bits compatibility-
 syscall example has no ARM64 counterpart.
@@ -38,6 +38,7 @@ Counterparts:
     extern/wordASMFunction.s <-> ../64bits/extern/wordASMFunction.asm
     extern/byteASMFunction.s <-> ../64bits/extern/byteASMFunction.asm
     mul/test_mul_8bits.s <-> ../64bits/mul/test_mul_8bits.asm
+    mul/test_mul_16bits.s <-> ../64bits/mul/test_mul_16bits.asm
 
 The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.c
@@ -127,8 +128,29 @@ The C test exhaustively checks all 256-by-256 operand pairs for every one
 of the 16 selector cases: 1,048,576 products. It also checks unsupported
 selector bytes and wrapping of larger or negative selector values.
 Assertions remain enabled; any failed assertion or nonzero program status
-fails the suite. Wider unsigned and all signed multiplication tests remain
-pending.
+fails the suite.
+
+Unsigned 16-bit multiplication
+
+The mul runner also reuses ../64bits/mul/test_mul_16bits.c. This interface
+accepts two 16-bit operands and returns the full unsigned 32-bit product.
+It follows the same selector cases as the 8-bit example, but dispatches on
+the low 16 bits of the selector, matching the x86 counterpart. Cases 0-15
+exercise w0-w15; operands are zero-extended with uxth before the 32-bit mul.
+The function uses only caller-saved registers and needs no stack frame.
+
+The shared C reference explicitly widens an operand to uint32_t before
+multiplication. Without this cast, uint16_t operands promote to signed int,
+which can overflow even though the final destination is uint32_t. Both
+architectures use the corrected reference and the same assertions.
+
+The original grid samples operands in steps of 53 for every selector:
+24,482,704 product checks. Additional tests exercise zero, maximum values,
+values around the signed 16-bit boundary, unsupported selector halfwords,
+and wrapping selectors. Including these checks, there are 24,549,252
+assertions per run; this is sampled coverage, not exhaustive 16-bit coverage.
+The ARM implementation is also verified with -O2 and undefined-behaviour
+sanitization. Unsigned 32/64-bit and all signed multiplication remain pending.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;
