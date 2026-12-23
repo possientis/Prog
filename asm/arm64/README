@@ -12,9 +12,11 @@ assembly, C, and C++ programs calling an assembly function which calls
 printf, and the eight numbered printf argument examples. The extern suite
 also covers the quad/dword/word/byte C and C++ call chains (64-bit unsigned
 long, 32-bit unsigned int, 16-bit unsigned short, and 8-bit unsigned char).
+The multiplication suite covers unsigned 8-bit multiplication only.
 This is not yet a complete port of the x86 suites. The runner reports this
-limitation explicitly; register, multiplication, carry, and ISA examples
-are not yet ported. The x86-specific hello_32bits compatibility-
+limitation explicitly; unsigned 16/32/64-bit multiplication, signed
+multiplication, register, carry, and ISA examples are not yet ported.
+The x86-specific hello_32bits compatibility-
 syscall example has no ARM64 counterpart.
 
 Counterparts:
@@ -35,6 +37,7 @@ Counterparts:
     extern/dwordASMFunction.s <-> ../64bits/extern/dwordASMFunction.asm
     extern/wordASMFunction.s <-> ../64bits/extern/wordASMFunction.asm
     extern/byteASMFunction.s <-> ../64bits/extern/byteASMFunction.asm
+    mul/test_mul_8bits.s <-> ../64bits/mul/test_mul_8bits.asm
 
 The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.c
@@ -99,6 +102,33 @@ arguments are forwarded unchanged. The narrow adapters copy only their
 defined 4/2/1 bytes using ldr/str, ldrh/strh, or ldrb/strb; the rest of the
 8-byte stack argument slot is unspecified padding. Results occupy the low
 64/32/16/8 bits of x0 according to the return type.
+
+Unsigned 8-bit multiplication
+
+The mul runner reuses ../64bits/mul/test_mul_8bits.c. Include that shared
+source when copying the ARM64 tests to another machine. The same arithmetic
+assertions run on both architectures; only register names and explanatory
+test output differ. Run ./mul/test.sh from this directory for this suite
+alone, or use the top-level ../test.sh to include it with the other suites.
+
+The interface accepts two byte operands and a register selector, returning
+the full unsigned 16-bit product. Like the x86 version, it uses only the low
+selector byte: case 0 ignores the first operand and squares the second,
+cases 1-15 multiply the operands, and other selector bytes return zero.
+
+On ARM64, cases 0-15 exercise w0-w15 respectively. The operands are
+zero-extended with uxtb and multiplied with a 32-bit mul; ARM64 has no
+x86-style byte-register mul instruction. The numerical contract is shared,
+but the register exercise is analogous rather than identical to x86.
+All registers used here are caller-saved, and the function does not need
+a stack frame.
+
+The C test exhaustively checks all 256-by-256 operand pairs for every one
+of the 16 selector cases: 1,048,576 products. It also checks unsupported
+selector bytes and wrapping of larger or negative selector values.
+Assertions remain enabled; any failed assertion or nonzero program status
+fails the suite. Wider unsigned and all signed multiplication tests remain
+pending.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;
