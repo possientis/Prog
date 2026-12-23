@@ -7,13 +7,16 @@ Dependencies: GNU assembler (as), GNU linker (ld), GCC/G++ with C library
 development files, and standard shell tools. On Debian, install binutils,
 gcc, g++, and libc6-dev.
 
-Current coverage: syscall hello-world, plus assembly, C, and C++ programs
-calling an assembly function which calls printf. This is not yet a
-complete port of the x86 suites. The runner reports this limitation
-explicitly.
+Current coverage: syscall hello-world, libc write, a printf macro, plus
+assembly, C, and C++ programs calling an assembly function which calls
+printf. This is not yet a complete port of the x86 suites. The runner
+reports this limitation explicitly. The numbered printf argument examples
+are not yet ported.
 
 Counterparts:
     hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
+    hello/hello_write.s   <-> ../64bits/hello/hello_write.s
+    hello/hello_macro.s   <-> ../64bits/hello/hello_macro.s
     hello/print_string.s  <-> ../64bits/hello/print_string.s
     hello/hello_function.s <-> ../64bits/hello/hello_function.s
 
@@ -22,18 +25,24 @@ The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.cpp
 Keep both files available when copying the ARM64 tests to another machine.
 The C++ caller uses extern "C" to refer to the assembly function by its
-unmangled symbol name. Only print_string_func is ported from print_string.s;
-the x86 macro is not yet ported.
+unmangled symbol name. Both print_string_func and the print_string macro
+are ported from print_string.s.
 
 The observable contract is the exact stdout bytes "Hello World!\n" and
-exit status zero for each of the four programs. The ARM64 test checks both
+exit status zero for each of the six programs. The ARM64 test checks both
 properties. The function-calling programs exercise assembly/C/C++ ->
-assembly -> C library call paths. The assembly main returns zero to libc,
-rather than making an exit syscall. print_string_func
+assembly -> C library call paths. hello_function.s and hello_macro.s return
+zero from main to libc. hello_write.s calls libc write and then libc exit,
+unlike hello_syscall.s which calls the kernel directly. print_string_func
 takes its string in x0, passes the format and string in x0 and x1, and
 saves/restores the frame pointer and return address across the printf call
 while maintaining 16-byte stack alignment. Instructions, registers, calling
 conventions, and Linux syscall numbers are architecture-specific.
+
+hello_macro.s includes print_string.s, as does the x86 counterpart. Each
+macro expansion emits its own format label using the assembler's unique
+expansion number. The macro calls printf directly; the enclosing main
+preserves its return address and maintains stack alignment across that call.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;

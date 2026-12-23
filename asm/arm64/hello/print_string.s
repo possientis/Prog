@@ -1,6 +1,21 @@
 // Behavioural counterpart of 64bits/hello/print_string.s:
 // void print_string_func(const char *s) prints s followed by a newline.
 
+// Expand a printf call for a string label. Clobbers caller-saved registers;
+// the caller must preserve its return address and keep sp 16-byte aligned.
+        .macro print_string text
+        .pushsection .rodata
+.Lformat\@:
+        .asciz "%s\n"
+        .popsection
+
+        adrp x0, .Lformat\@
+        add x0, x0, :lo12:.Lformat\@
+        adrp x1, \text
+        add x1, x1, :lo12:\text
+        bl printf
+        .endm
+
         .section .rodata
 .format:
         .asciz "%s\n"

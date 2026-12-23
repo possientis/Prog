@@ -16,6 +16,20 @@ printf 'Hello World!\n' > "$BUILD/expected"
 cmp "$BUILD/expected" "$BUILD/actual"
 cat "$BUILD/actual"
 
+printf 'C library write call with AArch64 syntax: '
+as -o "$BUILD/hello_write.o" hello_write.s
+gcc "$BUILD/hello_write.o" -o "$BUILD/hello_write"
+"$BUILD/hello_write" > "$BUILD/actual"
+cmp "$BUILD/expected" "$BUILD/actual"
+cat "$BUILD/actual"
+
+printf 'printf via macro with AArch64 syntax:    '
+as -o "$BUILD/hello_macro.o" hello_macro.s
+gcc "$BUILD/hello_macro.o" -o "$BUILD/hello_macro"
+"$BUILD/hello_macro" > "$BUILD/actual"
+cmp "$BUILD/expected" "$BUILD/actual"
+cat "$BUILD/actual"
+
 printf 'printf via AArch64 assembly function:    '
 as -o "$BUILD/print_string.o" print_string.s
 as -o "$BUILD/hello_function.o" hello_function.s
