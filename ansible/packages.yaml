@@ -132,6 +132,17 @@
     ansible.builtin.apt:
       name: smbclient 
 
+  - name: Network - Configure iperf3 not to run as daemon
+    ansible.builtin.debconf:
+      name: iperf3
+      question: iperf3/start_daemon
+      value: 'false'
+      vtype: boolean
+
+  - name: Network - Install iperf3
+    ansible.builtin.apt:
+      name: iperf3     
+
   # Virtualization
 
   - name: Virtualization - Install libvirt-clients
@@ -661,19 +672,17 @@
       name: libmono-system-numerics4.0-cil
 
   # Lean4
-- name : C Lang compiler
-  ansible.builtin.apt:
-    name: clang
+  - name : C Lang compiler
+    ansible.builtin.apt:
+      name: clang
 
-- name : GMP
-  ansible.builtin.apt:
-    name: libgmp-dev
+  - name : GMP
+    ansible.builtin.apt:
+      name: libgmp-dev
 
-- name : UV1
-  ansible.builtin.apt:
-    name: libuv1-dev
-
-  # Fail on Pi ?
+  - name : UV1
+    ansible.builtin.apt:
+      name: libuv1-dev
 
   - name: Coding - Install Scheme
     ansible.builtin.apt:
@@ -690,9 +699,10 @@
   - name: Assembly - Install gcc-multilib
     ansible.builtin.apt:
       name: gcc-multilib
+    when: ansible_facts['architecture'] == 'x86_64'
 
   - name: Assembly - Install g++-multilib
     ansible.builtin.apt:
       name: g++-multilib
-
+    when: ansible_facts['architecture'] == 'x86_64'
 
