@@ -52,3 +52,14 @@ g++ -Wall -Wextra -Werror ../../64bits/hello/hello_function.cpp \
 "$BUILD/hello_function_cpp" > "$BUILD/actual"
 cmp "$BUILD/expected" "$BUILD/actual"
 cat "$BUILD/actual"
+
+for arguments in 0 1 2 3 4 5 6 7
+do
+  name=hello_printf_$arguments
+  printf 'printf argument example %s with AArch64 syntax: ' "$arguments"
+  as -o "$BUILD/$name.o" "$name.s"
+  gcc "$BUILD/$name.o" -o "$BUILD/$name"
+  "$BUILD/$name" > "$BUILD/actual"
+  cmp "$BUILD/expected" "$BUILD/actual"
+  cat "$BUILD/actual"
+done

@@ -9,9 +9,11 @@ gcc, g++, and libc6-dev.
 
 Current coverage: syscall hello-world, libc write, a printf macro, plus
 assembly, C, and C++ programs calling an assembly function which calls
-printf. This is not yet a complete port of the x86 suites. The runner
-reports this limitation explicitly. The numbered printf argument examples
-are not yet ported.
+printf, and the eight numbered printf argument examples. This is not yet
+a complete port of the x86 suites. The runner reports this limitation
+explicitly; register, extern, multiplication, carry, and ISA suites are
+not yet ported. The x86-specific hello_32bits compatibility-syscall example
+has no ARM64 counterpart.
 
 Counterparts:
     hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
@@ -19,6 +21,14 @@ Counterparts:
     hello/hello_macro.s   <-> ../64bits/hello/hello_macro.s
     hello/print_string.s  <-> ../64bits/hello/print_string.s
     hello/hello_function.s <-> ../64bits/hello/hello_function.s
+    hello/hello_printf_0.s <-> ../64bits/hello/hello_printf_0.s
+    hello/hello_printf_1.s <-> ../64bits/hello/hello_printf_1.s
+    hello/hello_printf_2.s <-> ../64bits/hello/hello_printf_2.s
+    hello/hello_printf_3.s <-> ../64bits/hello/hello_printf_3.s
+    hello/hello_printf_4.s <-> ../64bits/hello/hello_printf_4.s
+    hello/hello_printf_5.s <-> ../64bits/hello/hello_printf_5.s
+    hello/hello_printf_6.s <-> ../64bits/hello/hello_printf_6.s
+    hello/hello_printf_7.s <-> ../64bits/hello/hello_printf_7.s
 
 The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.c
@@ -29,7 +39,7 @@ unmangled symbol name. Both print_string_func and the print_string macro
 are ported from print_string.s.
 
 The observable contract is the exact stdout bytes "Hello World!\n" and
-exit status zero for each of the six programs. The ARM64 test checks both
+exit status zero for each of the fourteen programs. The ARM64 test checks both
 properties. The function-calling programs exercise assembly/C/C++ ->
 assembly -> C library call paths. hello_function.s and hello_macro.s return
 zero from main to libc. hello_write.s calls libc write and then libc exit,
@@ -43,6 +53,15 @@ hello_macro.s includes print_string.s, as does the x86 counterpart. Each
 macro expansion emits its own format label using the assembler's unique
 expansion number. The macro calls printf directly; the enclosing main
 preserves its return address and maintains stack alignment across that call.
+
+hello_printf_0.s through hello_printf_7.s preserve the format strings and
+string fragments from their x86 counterparts. The suffix counts string
+arguments after the format, so these demonstrate one through eight total
+printf arguments. On Linux AArch64 all these pointer arguments fit in
+x0-x7, including the format in x0. Unlike the x86 examples numbered 6 and
+7, the ARM64 versions need no stack arguments. They still save the frame
+pointer and return address in a 16-byte stack frame across the printf call.
+These examples do not yet test passing a ninth argument on the stack.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;
