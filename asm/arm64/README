@@ -1,0 +1,24 @@
+ARM64 assembly examples
+
+Run ../test.sh to select the native suite automatically, or ./test.sh
+from this directory on an AArch64 Linux machine.
+
+Dependencies: GNU assembler (as), GNU linker (ld), and standard shell tools.
+On Debian these assembler/linker tools are provided by binutils.
+
+Current coverage: syscall hello-world only. This is not yet a complete port
+of the x86 suites. The runner reports this limitation explicitly.
+
+Counterparts:
+    hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
+
+The observable contract is the exact stdout bytes "Hello World!\n" and
+exit status zero. The ARM64 test checks both. Instructions, registers,
+and Linux syscall numbers are architecture-specific.
+
+For this first increment, arm64 mirrors the existing 64bits hierarchy
+without moving any x86 sources. File organisation can be revisited after
+reviewing this first pair. The existing 32bits directory remains x86 code;
+32-bit ARM is not currently supported.
+
+Build products are created in a temporary directory and removed on exit.
