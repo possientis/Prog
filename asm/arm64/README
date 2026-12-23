@@ -9,11 +9,12 @@ gcc, g++, and libc6-dev.
 
 Current coverage: syscall hello-world, libc write, a printf macro, plus
 assembly, C, and C++ programs calling an assembly function which calls
-printf, and the eight numbered printf argument examples. This is not yet
-a complete port of the x86 suites. The runner reports this limitation
-explicitly; register, extern, multiplication, carry, and ISA suites are
-not yet ported. The x86-specific hello_32bits compatibility-syscall example
-has no ARM64 counterpart.
+printf, and the eight numbered printf argument examples. The extern suite
+also covers the quad (64-bit unsigned long) C and C++ call chains. This is
+not yet a complete port of the x86 suites. The runner reports this limitation
+explicitly; extern dword/word/byte, register, multiplication, carry, and ISA
+examples are not yet ported. The x86-specific hello_32bits compatibility-
+syscall example has no ARM64 counterpart.
 
 Counterparts:
     hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
@@ -29,6 +30,7 @@ Counterparts:
     hello/hello_printf_5.s <-> ../64bits/hello/hello_printf_5.s
     hello/hello_printf_6.s <-> ../64bits/hello/hello_printf_6.s
     hello/hello_printf_7.s <-> ../64bits/hello/hello_printf_7.s
+    extern/quadASMFunction.s <-> ../64bits/extern/quadASMFunction.asm
 
 The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.c
@@ -38,7 +40,8 @@ The C++ caller uses extern "C" to refer to the assembly function by its
 unmangled symbol name. Both print_string_func and the print_string macro
 are ported from print_string.s.
 
-The observable contract is the exact stdout bytes "Hello World!\n" and
+For the hello suite, the observable contract is the exact stdout bytes
+"Hello World!\n" and
 exit status zero for each of the fourteen programs. The ARM64 test checks both
 properties. The function-calling programs exercise assembly/C/C++ ->
 assembly -> C library call paths. hello_function.s and hello_macro.s return
@@ -62,6 +65,30 @@ x0-x7, including the format in x0. Unlike the x86 examples numbered 6 and
 7, the ARM64 versions need no stack arguments. They still save the frame
 pointer and return address in a 16-byte stack frame across the printf call.
 These examples do not yet test passing a ninth argument on the stack.
+
+Extern quad calls
+
+The extern runner shares these existing sources without changes:
+    ../64bits/extern/quad.c
+    ../64bits/extern/quadFunction.c
+    ../64bits/extern/quad.cpp
+    ../64bits/extern/quadFunction.cpp
+Include them, as well as the shared hello callers, when copying the ARM64
+tests to another machine.
+
+The call chains are C -> assembly -> C and C++ -> assembly -> C++.
+quadASMFunction forwards an index and eight unsigned long values to
+quadFunction, which returns the indexed value. The shared callers assert
+that every selection from 1 through 8 returns the original value. Assertions
+remain enabled; any failed assertion or nonzero program status fails the
+suite. The extern runner currently tests quad only, not the narrower types.
+
+Unlike the numbered printf examples, this function has nine arguments.
+The index arrives in w0, the first seven values in x1-x7, and the last value
+on the stack. The adapter allocates a 32-byte frame, saves x29/x30 at offsets
+16/24, and copies the incoming stack value from offset 32 to outgoing offset
+0 before calling quadFunction. The stack stays 16-byte aligned, register
+arguments are forwarded unchanged, and the result is returned in x0.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;
