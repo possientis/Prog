@@ -7,8 +7,8 @@ cd "$DIR"
 printf '%s\n' '' 'ARM64 coverage:' \
   '  hello-world, register views/SIMD loads, extern' \
   '  multiplication, 8-bit carry/borrow' \
-  '  ISA: MOV/AND/OR/XOR/ADD/SUB' \
-  '  Pending: ADC/SBB and CMP'
+  '  ISA: MOV/AND/OR/XOR/ADD/SUB/ADC/SBB' \
+  '  Pending: CMP'
 ./hello/test.sh
 ./test_register.sh
 ./extern/test.sh
