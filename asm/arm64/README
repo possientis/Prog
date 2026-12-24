@@ -16,8 +16,9 @@ The multiplication suite covers unsigned 8-bit, 16-bit, 32-bit, and 64-bit
 and signed 8-bit, 16-bit, and 32-bit multiplication. The unsigned 64-bit
 checker uses GCC's __uint128_t extension on both supported targets; no
 additional library is required.
+The carry suite covers 8-bit addition carry and subtraction borrow.
 This is not yet a complete port of the x86 suites. The runner reports this
-limitation explicitly; register, carry, and ISA examples are not yet ported.
+limitation explicitly; register and ISA examples are not yet ported.
 The x86-specific hello_32bits compatibility-
 syscall example has no ARM64 counterpart.
 
@@ -46,6 +47,8 @@ Counterparts:
     mul/test_imul_8bits.s <-> ../64bits/mul/test_imul_8bits.asm
     mul/test_imul_16bits.s <-> ../64bits/mul/test_imul_16bits.asm
     mul/test_imul_32bits.s <-> ../64bits/mul/test_imul_32bits.asm
+    carry/add_carry_8bits.s <-> ../64bits/carry/add_carry_8bits.asm
+    carry/sub_carry_8bits.s <-> ../64bits/carry/sub_carry_8bits.asm
 
 The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.c
@@ -239,6 +242,33 @@ Native verification includes normal builds, -O2, and C checkers built with
 undefined-behaviour sanitization. All multiplication examples in the active
 x86 suite are now covered. Signed 64-bit multiplication is still a TODO in
 the x86 runner, so no new signed 64-bit example is introduced here.
+
+8-bit carry and borrow
+
+The carry runner shares these original C tests without changes:
+    ../64bits/carry/test_add_carry_8bits.c
+    ../64bits/carry/test_sub_carry_8bits.c
+Include both when copying the ARM64 tests. Run ./carry/test.sh from this
+directory for the focused suite, or ../test.sh for the complete native run.
+
+Both assembly functions return exactly 0 or 1, not the arithmetic result.
+add_carry_8bits reports overflow of the unsigned byte sum. sub_carry_8bits
+reports a borrow, meaning the second byte is greater than the first.
+The ARM functions first clear unspecified upper argument bits with uxtb,
+then shift both byte operands left by 24. This aligns the byte carry-out
+with a 32-bit operation, allowing adds/subs to exercise native ARM flags
+rather than relying on a separate comparison of a widened byte result.
+
+For addition, cset cs returns the ARM carry flag directly. For subtraction,
+ARM C=1 means no borrow, opposite to x86 CF; cset cc translates ARM C=0
+into the shared test's borrow result of 1. The routines use only
+caller-saved registers, make no calls, and need no stack frame. They do not
+test an incoming carry/borrow or chained adc/sbc operations.
+
+Each original C test exhaustively checks all 65,536 byte operand pairs,
+including zero, maximum values, equal operands, and wraparound cases.
+Both functions pass normal, -O2, and UBSan-enabled C test builds. All carry
+examples exercised by the active x86 carry runner are now covered.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;
