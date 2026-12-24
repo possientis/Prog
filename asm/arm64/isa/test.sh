@@ -9,7 +9,7 @@ trap 'rm -rf "$BUILD"' EXIT
 trap 'exit 1' HUP INT TERM
 
 : > "$BUILD/expected"
-for name in mov and or xor
+for name in mov and or xor add sub
 do
   printf '\nTesting ARM64 ISA %s operand forms...\n' "$name"
   as --fatal-warnings -o "$BUILD/$name.o" "$name.s"
@@ -17,4 +17,4 @@ do
   "$BUILD/$name" > "$BUILD/actual"
   cmp "$BUILD/expected" "$BUILD/actual"
 done
-printf '\nARM64 ISA tests completed successfully (MOV/load-store, AND/OR/XOR; arithmetic/comparison pending)\n\n'
+printf '\nARM64 ISA tests completed successfully (MOV/load-store, AND/OR/XOR, ADD/SUB; ADC/SBB and CMP pending)\n\n'

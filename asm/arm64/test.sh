@@ -4,7 +4,7 @@ set -e
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$DIR"
 
-printf '\nARM64 coverage: hello-world, register views/SIMD loads, extern, multiplication, 8-bit carry/borrow, and ISA MOV/AND/OR/XOR; ISA arithmetic/comparison pending.\n'
+printf '\nARM64 coverage: hello-world, register views/SIMD loads, extern, multiplication, 8-bit carry/borrow, and ISA MOV/AND/OR/XOR/ADD/SUB; ADC/SBB and CMP pending.\n'
 ./hello/test.sh
 ./test_register.sh
 ./extern/test.sh
