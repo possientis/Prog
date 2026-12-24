@@ -13,11 +13,11 @@ printf, and the eight numbered printf argument examples. The extern suite
 also covers the quad/dword/word/byte C and C++ call chains (64-bit unsigned
 long, 32-bit unsigned int, 16-bit unsigned short, and 8-bit unsigned char).
 The multiplication suite covers unsigned 8-bit, 16-bit, 32-bit, and 64-bit
-multiplication. The 64-bit checker uses GCC's __uint128_t extension on both
-supported targets; no additional library is required.
+and signed 8-bit, 16-bit, and 32-bit multiplication. The unsigned 64-bit
+checker uses GCC's __uint128_t extension on both supported targets; no
+additional library is required.
 This is not yet a complete port of the x86 suites. The runner reports this
-limitation explicitly; signed multiplication, register, carry, and ISA
-examples are not yet ported.
+limitation explicitly; register, carry, and ISA examples are not yet ported.
 The x86-specific hello_32bits compatibility-
 syscall example has no ARM64 counterpart.
 
@@ -43,6 +43,9 @@ Counterparts:
     mul/test_mul_16bits.s <-> ../64bits/mul/test_mul_16bits.asm
     mul/test_mul_32bits.s <-> ../64bits/mul/test_mul_32bits.asm
     mul/test_mul_64bits.s <-> ../64bits/mul/test_mul_64bits.asm
+    mul/test_imul_8bits.s <-> ../64bits/mul/test_imul_8bits.asm
+    mul/test_imul_16bits.s <-> ../64bits/mul/test_imul_16bits.asm
+    mul/test_imul_32bits.s <-> ../64bits/mul/test_imul_32bits.asm
 
 The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.c
@@ -200,7 +203,42 @@ wrapping selectors. Boundary values include zero, UINT64_MAX, and values
 around the 32-bit and signed 64-bit boundaries. Coverage remains sampled,
 not exhaustive. Native verification includes -O2 and undefined-behaviour
 sanitization. All unsigned multiplication examples from the active x86
-suite are now covered; signed multiplication remains pending.
+suite are covered.
+
+Signed multiplication
+
+The mul runner shares the existing C drivers:
+    ../64bits/mul/test_imul_8bits.c
+    ../64bits/mul/test_imul_16bits.c
+    ../64bits/mul/test_imul_32bits.c
+Include these with the shared unsigned drivers when copying the ARM64 tests.
+The interfaces return full signed 16-bit, 32-bit, and 64-bit products of
+signed 8-bit, 16-bit, and 32-bit operands respectively.
+
+For 8/16-bit operands, the ARM versions use sxtb/sxth before a 32-bit mul.
+Zero extension would give the wrong result for negative operands. The
+32-bit version uses smull to produce a signed 64-bit result, rather than
+umull or a truncating 32-bit multiply. Cases 0-15 exercise w0-w15; case 0
+squares the second operand. Only caller-saved registers are used and no
+stack frame is needed.
+
+The selector uses its low byte for the 8-bit test and its low halfword for
+the 16/32-bit tests, matching x86. Unsupported selector values return zero.
+The same original arithmetic assertions and grids run on both machines;
+only the register labels and explanatory output are architecture-specific.
+Added boundary and selector checks cover negative operands, zero, minimum
+and maximum values, minimum-value squaring, and wrapping selectors. The C
+references widen operands before multiplication, keeping the full products
+within the signed result type without signed overflow.
+
+Assertion counts per signed test, including the added checks:
+    8-bit:   1,049,844 (the original operand grid is exhaustive)
+    16-bit: 24,549,252 (sampled grid plus boundaries)
+    32-bit: 73,889,012 (sampled grid plus boundaries)
+Native verification includes normal builds, -O2, and C checkers built with
+undefined-behaviour sanitization. All multiplication examples in the active
+x86 suite are now covered. Signed 64-bit multiplication is still a TODO in
+the x86 runner, so no new signed 64-bit example is introduced here.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;

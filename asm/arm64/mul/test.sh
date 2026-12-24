@@ -18,4 +18,14 @@ do
   "$BUILD/$name"
 done
 
-printf '\nARM64 multiplication tests completed successfully (unsigned 8/16/32/64-bit; signed pending)\n\n'
+for bits in 8 16 32
+do
+  name=test_imul_${bits}bits
+  printf '\nTesting ARM64 signed %s-bit multiplication...\n' "$bits"
+  as -o "$BUILD/$name.o" "$name.s"
+  gcc -Wall -Wextra -Werror "../../64bits/mul/$name.c" \
+    "$BUILD/$name.o" -o "$BUILD/$name"
+  "$BUILD/$name"
+done
+
+printf '\nARM64 multiplication tests completed successfully (unsigned 8/16/32/64-bit; signed 8/16/32-bit)\n\n'
