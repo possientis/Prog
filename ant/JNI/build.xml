@@ -7,7 +7,7 @@
   <property name="obj.dir" location="${target.dir}/obj" />
   <property name="generated.dir" location="${target.dir}/generated" />
   <property name="imported.dir" location="${target.dir}/imported/jni" />
-  <property name="jvm" location="/usr/lib/jvm/java-8-openjdk-amd64" />
+  <property name="jvm" location="${java.home}" />
   <property name="build.debug" value="yes" />
 
   <target name="init">
@@ -19,21 +19,15 @@
 
   <target name="compile" depends="init">
     <javac srcdir="src" includes="**/*.java" destdir="${classes.dir}" 
-      includeantruntime="no"/>
+      includeantruntime="no" nativeheaderdir="${generated.dir}"/>
   </target>
 
   <target name="clean" depends="init" >
     <delete dir="${target.dir}"/>
   </target>
 
-  <!-- same as excuting the following shell command -->
-  <!-- javah -d target/generated -cp target/classes/ \
-       org.example.antbook.cpu.CpuInfo              -->
-  <target name="headers" depends="compile">
-    <javah destdir="${generated.dir}" force="yes" classpath="${classes.dir}">
-      <class name="org.example.antbook.cpu.CpuInfo" />
-    </javah>
-  </target>
+  <!-- javac generates JNI headers alongside the classes. -->
+  <target name="headers" depends="compile" />
 
   <target name="includes" depends="headers">
     <copy todir="${imported.dir}">
@@ -46,14 +40,11 @@
       executable="g++" failonerror="true" newenvironment="false" timeout="10000">
       <arg value="src/c++/org_example_antbook_cpu_CpuInfo.cpp" />
       <arg value="-c" />
+      <arg value="-o" />
+      <arg value="${obj.dir}/org_example_antbook_cpu_CpuInfo.o" />
       <arg value="-I${generated.dir}" />
       <arg value="-I${imported.dir}" />
       <arg value="-I${imported.dir}/linux" />
-    </exec>
-    <exec
-      executable="mv" failonerror="true" newenvironment="false" timeout="10000">
-      <arg value="org_example_antbook_cpu_CpuInfo.o" />
-      <arg value="${obj.dir}/org_example_antbook_cpu_CpuInfo.o" />
     </exec>
 
   </target>

@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# probably need to install the JVM based javascript interpreter rhino
+# Requires librhino-java for the JavaScript engine.
 
 set -e 
 DIR=${HOME}/Prog/ant/Script

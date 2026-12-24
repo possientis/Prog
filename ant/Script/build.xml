@@ -5,7 +5,8 @@
   </description>
 
   <target name="random-js">
-    <script language="javascript"><![CDATA[
+    <script language="javascript" manager="javax"
+            classpath="/usr/share/java/rhino.jar"><![CDATA[
       //NB: an unqualified Math is the JavaScript object
       var r=java.lang.Math.random();
       var num = Math.round(r*10);

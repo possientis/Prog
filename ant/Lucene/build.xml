@@ -21,12 +21,12 @@
   <!-- classpath used for compiling code including test code -->
   <path id="compile.classpath">
     <pathelement location="${target.main}" />
-    <pathelement location="/usr/share/java/junit.jar" />
+    <pathelement location="/usr/share/java/junit4.jar" />
   </path>
 
   <!-- classpath used for running unit test code -->
   <path id="test.classpath">
-    <pathelement location="${target.dist.jar}" />
+    <path refid="compile.classpath" />
     <pathelement location="${target.test}" />
   </path>
 
