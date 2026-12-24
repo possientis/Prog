@@ -8,10 +8,13 @@ BUILD=$(mktemp -d "${TMPDIR:-.}/asm-isa.XXXXXX")
 trap 'rm -rf "$BUILD"' EXIT
 trap 'exit 1' HUP INT TERM
 
-printf '\nTesting ARM64 MOV/load-store operand forms...\n'
-as --fatal-warnings -o "$BUILD/mov.o" mov.s
-ld -o "$BUILD/mov" "$BUILD/mov.o"
-"$BUILD/mov" > "$BUILD/actual"
 : > "$BUILD/expected"
-cmp "$BUILD/expected" "$BUILD/actual"
-printf 'ARM64 ISA tests completed successfully (MOV/load-store; other opcodes pending)\n\n'
+for name in mov and or xor
+do
+  printf '\nTesting ARM64 ISA %s operand forms...\n' "$name"
+  as --fatal-warnings -o "$BUILD/$name.o" "$name.s"
+  ld -o "$BUILD/$name" "$BUILD/$name.o"
+  "$BUILD/$name" > "$BUILD/actual"
+  cmp "$BUILD/expected" "$BUILD/actual"
+done
+printf '\nARM64 ISA tests completed successfully (MOV/load-store, AND/OR/XOR; arithmetic/comparison pending)\n\n'
