@@ -1,15 +1,13 @@
 #!/bin/sh
 
 set -e
-DIR=${HOME}/Prog/c++/bitcoin
-cd ${DIR}
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+BUILD=$(mktemp -d "${TMPDIR:-/tmp}/libbitcoin-test.XXXXXX")
+trap 'rm -rf "$BUILD"' EXIT
+trap 'exit 1' HUP INT TERM
 
-LD_LIBRARY_PATH="${HOME}/Libs/secp256k1/.libs"
-
-./compile.sh priv.cpp
-export LD_LIBRARY_PATH
-./a.out
-./clean.sh
+"$DIR/compile.sh" "$DIR/priv.cpp" -o "$BUILD/priv"
+"$BUILD/priv"
 
 echo '\nlibbitcoin test completed successfully\n'
 

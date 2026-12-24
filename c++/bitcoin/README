@@ -1,0 +1,28 @@
+Libbitcoin example test
+======================
+
+Run ./test.sh with a release build of libbitcoin-system v4 installed.
+The parent ../test.sh includes this test.
+
+compile.sh uses C++20 and pkg-config module libbitcoin-system. It respects
+an existing pkg-config configuration, otherwise tries
+$HOME/.local/libbitcoin/lib/pkgconfig. Set LIBBITCOIN_PREFIX to select a
+different installation prefix explicitly. The executable records the
+library directory as its runtime search path; LD_LIBRARY_PATH is not needed.
+No separately installed secp256k1 library is required by this runner.
+
+The installed release library's hash-template ABI depends on NDEBUG.
+compile.sh defines it while processing library headers, and priv.cpp then
+undefines it and includes assert.h again to enable the test's assertions.
+Do not remove that distinction or disable assertions in the example.
+
+The runner builds in a temporary directory and removes it on exit.
+The example verifies compressed and uncompressed public keys, HASH160,
+Bitcoin addresses and WIF against its original fixed vectors. It retains
+the manual address/WIF construction and cross-checks the wallet API.
+The printed decimal-coordinate/exponent fields remain the original TODOs;
+the hexadecimal fields are computed. The output is valid JSON.
+
+Only priv.cpp is part of the active test. The other historical examples
+(merkle.cpp, satoshi.cpp, vanity.cpp and the GMP examples) are not run or
+migrated by this test repair.
