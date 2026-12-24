@@ -1,0 +1,164 @@
+Assembly port audit
+===================
+
+Snapshot: 2026-12-24, baseline commit 1f3e5117 (master).
+Scope: tracked .asm/.s sources, runner wiring, selected implementation/test
+review, and native execution. This is not a full correctness proof.
+
+Conclusion
+----------
+The active 64-bit x86 suite has ARM topic counterparts, apart from its
+explicit x86 compatibility-syscall demonstration. Both native suites pass.
+The original ambition of a counterpart for every assembly file in the
+collection is NOT complete: active legacy 32-bit workflows and numerous
+sources outside the current runners remain unmapped.
+
+No ARM implementation defect was reproduced by the audit checks. Static
+review is partial: some independent source-read batches were blocked by
+approval timeouts and were not retried. Successful execution does not
+replace inspection of the unreviewed code or exhaustive input coverage.
+
+Coverage inventory
+------------------
+coverage.csv contains one row for each tracked x86 .asm/.s source. Includes,
+C/C++ callers, and shell scripts are not counted as assembly source rows.
+Runner-active source counts include assembly helper/include dependencies;
+they are not executable counts. Mappings indicate topic counterparts, not
+identical instruction forms or intermediate register states.
+
+Tracked assembly sources:
+  64bits: 125
+  32bits: 26
+  arm64:  36
+
+64-bit source coverage:
+  52 sources selected by the active 64-bit runner/dependency chain.
+  50 map to 36 ARM assembly sources, sharing counterparts across x86 syntax
+     variants. README mappings plus same-basename hello NASM variants are
+     distinguished in the CSV's basis column.
+   2 are the intentional hello_32bits .s/.asm compatibility-syscall examples.
+  73 other 64-bit assembly sources are outside the active runner and unmapped.
+
+32-bit source coverage:
+  14 assembly dependencies are selected by the active legacy 32-bit suite.
+  12 other 32bits-tree assembly sources are outside that runner.
+  None has a dedicated file mapping in the ARM port inventory. Some hello/
+  printf topics overlap with the existing ARM hello suite; this is not
+  equivalent to executing the old 32-bit workflows and their exact outputs.
+
+Inventory partition across the tracked x86 sources:
+  50 mapped active-64 sources
+   2 intentional compatibility-syscall sources
+  14 unmapped active-32 source dependencies
+  85 unmapped sources outside active runners (73 in 64bits, 12 in 32bits)
+
+The nine ISA opcode inventories match:
+  adc add and cmp mov or sbb sub xor
+
+Findings, in priority order
+--------------------------
+
+1. Coverage gap relative to the whole-collection goal.
+
+   test.sh:8-15 runs both 32bits/test.sh and 64bits/test.sh on x86_64, but
+   only arm64/test.sh on aarch64. The latter has counterparts for the active
+   64-bit families, not the additional legacy 32-bit suite.
+
+   32bits/test.sh:8-14 selects record writing, reading and age updating,
+   libc/syscall hello examples, formatted printing, and integer conversion.
+   Its scripts compile/link write-record.s, read-record.s, count-chars.s,
+   write-newline.s, integer-to-string.s, and their program entry points.
+   The record/conversion workflows have no dedicated ARM implementation
+   wired into the current suite. The CSV lists all dependencies.
+
+   The 85 outside-runner sources need triage, not blanket exemption as
+   "x86-specific". They include standalone examples, cpu/cpu.asm, and the
+   inactive signed-64 multiplication files. Their portability has not been
+   established by filename or by the green active runner.
+
+2. Pre-existing x86 callable-ABI violations, reproduced independently.
+
+   64bits/carry/add_carry_8bits.asm:7-9 and
+   64bits/carry/sub_carry_8bits.asm:7-9 modify BL without preserving RBX.
+   64bits/mul/test_mul_8bits.asm:45-52 has the same issue for selector 1.
+   RBX is callee-saved in the x86-64 calling convention used by these callers.
+
+   Separate assembler callers loaded an RBX sentinel, called each routine,
+   and detected that it changed. All three returned the canary's failure
+   status as expected. This explains why ordinary arithmetic assertions
+   alone are not ABI validation. These are existing x86 defects, not ARM
+   regressions; they were NOT changed as part of this audit.
+
+   Analogous ARM X19-preservation canaries passed for the corresponding
+   three ARM functions. That is a targeted check, not a complete ABI proof.
+
+3. Test-strength limitations, not verified ARM implementation defects.
+
+   The normal multiplication runner builds only its default configuration
+   (arm64/mul/test.sh:15-17,25-27). Optimised and UBSan checks passed again
+   during this audit, but are not automatically repeated by ./test.sh.
+
+   Independent review identified limited operand discrimination in the CMP
+   register matrix: many non-alias cases share the same flag/order snapshot
+   (arm64/isa/compare_expected.inc:3-516). Visiting every register pair is not
+   a proof that all wrong-source choices would be detected. Strengthening
+   equality/ordering variation per register pair is a useful follow-up.
+   No CMP implementation failure was reproduced.
+
+   The extern callers use fixed test vectors; ABI edge cases, unusual
+   upper bits, and broader data patterns merit additional dedicated tests.
+   The shared unsigned-64 checker verifies buffer preservation after its
+   invalid-selector sequence, rather than immediately after every call
+   (64bits/mul/test_mul_64bits.c:157-165).
+
+   ISA coverage remains sampled. ARM GP aliases, memory operands, flags,
+   and narrow carry handling are explicitly analogous where documented;
+   x86 parity/auxiliary-carry flags are not emulated. The existing README
+   correctly explains narrow ADC/SBC Z reconstruction; it is not a defect.
+
+4. Existing runner/layout and inactive-code limitations.
+
+   32bits/test.sh:5 and 64bits/test.sh:4 (and their children) hardcode
+   $HOME/Prog/asm. Their dispatcher is script-relative, but copying the x86
+   tree elsewhere would still execute the home checkout. ARM runners are
+   script-relative. The x86 audit ran the canonical home checkout, not an
+   isolated copy that would accidentally redirect to another checkout.
+
+   64bits/option.sh:9-16 derives linker options from a token in uname -a and
+   rejects anything other than "6". This is existing kernel/output-format
+   coupling, not a Debian version check or an ARM port dependency.
+
+   Signed 64-bit multiplication is explicitly TODO in
+   64bits/mul/test.sh:52. gcc -fsyntax-only confirmed that its inactive C
+   checker currently does not compile: malformed struct declaration at
+   line 8 and the wrong/undeclared callee name at line 79. Excluding it from
+   active-family completion is intentional; it remains unfinished work.
+
+Verification performed
+----------------------
+  Full native x86 top-level suite on pve: PASS.
+  Native ARM top-level suite on berry: PASS in an isolated source copy.
+  Relative-path source SHA-256 manifest: PASS before native execution.
+  All nine ISA opcode names match the active x86 runner programmatically.
+  Dispatch harness: seven cases PASS, including both x86 child failures,
+    ARM child failure, unsupported architecture, uname failure, and launch
+    from outside a fixture directory whose path contains spaces.
+  Multiplication extra builds: 14 PASS (seven programs at -O2 and at
+    -O2 with UBSan; assertions enabled).
+  Extern extra builds: 16 PASS (four widths, C/C++, -O2 and UBSan).
+  ARM callee-save canaries: three PASS.
+  Existing x86 RBX violations: three independently reproduced.
+  Per-test temporary build cleanup: PASS.
+
+UBSan instruments the C/C++ checkers/helpers, not the assembly itself.
+The independent reviews did not fully recompute all generated oracle data.
+Previously verified fault-injection checks are described in README; they
+were not all rerun during this audit. Audit reports are not functional fixes.
+
+Next decisions
+--------------
+First harden the checker weaknesses and repair the verified x86 ABI issues
+as a small separate increment, or resume coverage work with the legacy
+record/conversion programs. Keep those choices distinct: active-64 port
+completion is not whole-collection completion. Do not commit or silently
+rewrite the old examples merely to make an audit look green.

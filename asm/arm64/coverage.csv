@@ -1,0 +1,152 @@
+source,runner_status,port_status,arm64_counterpart,basis
+32bits/add-year-with-check.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/add-year.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/alloc.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/conversion-program.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/count-chars.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/error-exit.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/exit.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/factorial.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/hello.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/hello.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/helloworld-lib.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/helloworld-nolib-64.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/helloworld-nolib.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/integer-to-string.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/linux.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/maximum.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/power.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/printf-example.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/read-prog-alloc.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/read-prog.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/read-record.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/record-def.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/toupper.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+32bits/write-newline.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/write-prog.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+32bits/write-record.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
+64bits/ISA.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/abs.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/add.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/and.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/arguments.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/array.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/array_copy.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/array_copy_test.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/array_create.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/array_fill.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/array_main.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/array_min.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/array_print.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/bit.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/carry/add_carry_8bits.asm,active-64,mapped-active-64,arm64/carry/add_carry_8bits.s,README mapping
+64bits/carry/sub_carry_8bits.asm,active-64,mapped-active-64,arm64/carry/sub_carry_8bits.s,README mapping
+64bits/countbits.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/countbits.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/cpu/cpu.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex1.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex2.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex2.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex4.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex5.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex6.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex7.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex8.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/ex9.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/exit.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/extern/byteASMFunction.asm,active-64,mapped-active-64,arm64/extern/byteASMFunction.s,README mapping
+64bits/extern/dwordASMFunction.asm,active-64,mapped-active-64,arm64/extern/dwordASMFunction.s,README mapping
+64bits/extern/quadASMFunction.asm,active-64,mapped-active-64,arm64/extern/quadASMFunction.s,README mapping
+64bits/extern/wordASMFunction.asm,active-64,mapped-active-64,arm64/extern/wordASMFunction.s,README mapping
+64bits/factorial.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/field.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/float.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/floatmult.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/fopen.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/fprintf.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/getValueFromYASM.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/halt.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/hello/hello_32bits.asm,active-64,x86-compatibility-syscall,,int 0x80 compatibility demonstration
+64bits/hello/hello_32bits.s,active-64,x86-compatibility-syscall,,int 0x80 compatibility demonstration
+64bits/hello/hello_function.asm,active-64,mapped-active-64,arm64/hello/hello_function.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_function.s,active-64,mapped-active-64,arm64/hello/hello_function.s,README mapping
+64bits/hello/hello_macro.asm,active-64,mapped-active-64,arm64/hello/hello_macro.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_macro.s,active-64,mapped-active-64,arm64/hello/hello_macro.s,README mapping
+64bits/hello/hello_printf_0.asm,active-64,mapped-active-64,arm64/hello/hello_printf_0.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_printf_0.s,active-64,mapped-active-64,arm64/hello/hello_printf_0.s,README mapping
+64bits/hello/hello_printf_1.asm,active-64,mapped-active-64,arm64/hello/hello_printf_1.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_printf_1.s,active-64,mapped-active-64,arm64/hello/hello_printf_1.s,README mapping
+64bits/hello/hello_printf_2.asm,active-64,mapped-active-64,arm64/hello/hello_printf_2.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_printf_2.s,active-64,mapped-active-64,arm64/hello/hello_printf_2.s,README mapping
+64bits/hello/hello_printf_3.asm,active-64,mapped-active-64,arm64/hello/hello_printf_3.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_printf_3.s,active-64,mapped-active-64,arm64/hello/hello_printf_3.s,README mapping
+64bits/hello/hello_printf_4.asm,active-64,mapped-active-64,arm64/hello/hello_printf_4.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_printf_4.s,active-64,mapped-active-64,arm64/hello/hello_printf_4.s,README mapping
+64bits/hello/hello_printf_5.asm,active-64,mapped-active-64,arm64/hello/hello_printf_5.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_printf_5.s,active-64,mapped-active-64,arm64/hello/hello_printf_5.s,README mapping
+64bits/hello/hello_printf_6.asm,active-64,mapped-active-64,arm64/hello/hello_printf_6.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_printf_6.s,active-64,mapped-active-64,arm64/hello/hello_printf_6.s,README mapping
+64bits/hello/hello_printf_7.asm,active-64,mapped-active-64,arm64/hello/hello_printf_7.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_printf_7.s,active-64,mapped-active-64,arm64/hello/hello_printf_7.s,README mapping
+64bits/hello/hello_syscall.asm,active-64,mapped-active-64,arm64/hello/hello_syscall.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_syscall.s,active-64,mapped-active-64,arm64/hello/hello_syscall.s,README mapping
+64bits/hello/hello_write.asm,active-64,mapped-active-64,arm64/hello/hello_write.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/hello_write.s,active-64,mapped-active-64,arm64/hello/hello_write.s,README mapping
+64bits/hello/print_string.asm,active-64,mapped-active-64,arm64/hello/print_string.s,matching hello NASM syntax variant (topic mapping)
+64bits/hello/print_string.s,active-64,mapped-active-64,arm64/hello/print_string.s,README mapping
+64bits/hex.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/hexdump32_1.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/hexdump64_1.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/idiv.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/imul.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/isa/adc.asm,active-64,mapped-active-64,arm64/isa/adc.s,README mapping
+64bits/isa/add.asm,active-64,mapped-active-64,arm64/isa/add.s,README mapping
+64bits/isa/and.asm,active-64,mapped-active-64,arm64/isa/and.s,README mapping
+64bits/isa/cmp.asm,active-64,mapped-active-64,arm64/isa/cmp.s,README mapping
+64bits/isa/mov.asm,active-64,mapped-active-64,arm64/isa/mov.s,README mapping
+64bits/isa/or.asm,active-64,mapped-active-64,arm64/isa/or.s,README mapping
+64bits/isa/sbb.asm,active-64,mapped-active-64,arm64/isa/sbb.s,README mapping
+64bits/isa/sub.asm,active-64,mapped-active-64,arm64/isa/sub.s,README mapping
+64bits/isa/xor.asm,active-64,mapped-active-64,arm64/isa/xor.s,README mapping
+64bits/macro.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/macro_test.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/malloc.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/max.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/memory.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/movx.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/mul.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/mul/test_imul_16bits.asm,active-64,mapped-active-64,arm64/mul/test_imul_16bits.s,README mapping
+64bits/mul/test_imul_32bits.asm,active-64,mapped-active-64,arm64/mul/test_imul_32bits.s,README mapping
+64bits/mul/test_imul_64bits.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/mul/test_imul_8bits.asm,active-64,mapped-active-64,arm64/mul/test_imul_8bits.s,README mapping
+64bits/mul/test_mul_16bits.asm,active-64,mapped-active-64,arm64/mul/test_mul_16bits.s,README mapping
+64bits/mul/test_mul_32bits.asm,active-64,mapped-active-64,arm64/mul/test_mul_32bits.s,README mapping
+64bits/mul/test_mul_64bits.asm,active-64,mapped-active-64,arm64/mul/test_mul_64bits.s,README mapping
+64bits/mul/test_mul_8bits.asm,active-64,mapped-active-64,arm64/mul/test_mul_8bits.s,README mapping
+64bits/nanosleep.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/neg.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/not.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/or.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/printf.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/register.asm,active-64,mapped-active-64,arm64/register.s,README mapping
+64bits/register.s,active-64,mapped-active-64,arm64/register.s,README mapping
+64bits/sand.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/scalars.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/shift.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/show-args.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/struct.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/sub.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/switch.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/switch2.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/terminal.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/terminal_32.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/test.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/tiny.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/tiny.s,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/upper32_1.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/upper32_2.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/upper64_1.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/upper64_2.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/vidbuff.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/while.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/xor.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port

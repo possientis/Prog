@@ -8,7 +8,8 @@ printf '%s\n' '' 'ARM64 coverage:' \
   '  hello-world, register views/SIMD loads, extern' \
   '  multiplication, 8-bit carry/borrow' \
   '  ISA: MOV/AND/OR/XOR/ADD/SUB/ADC/SBB/CMP' \
-  '  Coverage audit pending'
+  '  Scope: active 64-bit families' \
+  '  Legacy 32-bit/standalone coverage gaps: see AUDIT'
 ./hello/test.sh
 ./test_register.sh
 ./extern/test.sh

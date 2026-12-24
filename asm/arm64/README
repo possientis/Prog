@@ -21,13 +21,22 @@ The register demonstration covers 128-bit SIMD loads, x/w views, narrow
 loads, and explicit partial-register updates.
 The ISA suite covers MOV/load-store, AND/OR/XOR, ADD/SUB, ADC/SBB, and CMP.
 All opcode families selected by the active x86 ISA runner have counterparts.
-A final coverage audit of the collection is still pending. Counterparts do
-not imply identical x86 instruction forms or machine state; see the notes
-for each exercise below.
+AUDIT records the coverage inventory, verification, findings, and limits.
+coverage.csv lists every tracked x86 assembly source and its mapping/status.
+The active 64-bit families are covered, but the additional legacy 32-bit
+workflows and sources outside the active runners remain unmapped. This is
+not completion of the original whole-collection goal. Some hello/printf
+topics overlap across trees; the legacy record/conversion workflows do not
+have dedicated ARM counterparts wired into this runner.
+Counterparts do not imply identical x86 instruction forms or machine state;
+see the notes for each exercise below. The static correctness review is
+partial, as documented in AUDIT; passing native tests is not a proof.
 The x86-specific hello_32bits compatibility-
 syscall example has no ARM64 counterpart.
 
 Counterparts:
+The hello .s mappings also cover the same-basename NASM .asm variants.
+coverage.csv distinguishes those syntax-variant mappings from explicit rows.
     register.s <-> ../64bits/register.s and ../64bits/register.asm
     hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
     hello/hello_write.s   <-> ../64bits/hello/hello_write.s
@@ -530,7 +539,7 @@ failed assertion exits with status 1. The ISA runner includes CMP, completing
 its active opcode list. Native verification rejects 25 mutations covering
 every condition and NZCV bit, reversed or missing comparisons, destructive
 register writes, memory writes, width/preparation errors, and immediates.
-The collection-wide coverage audit remains a separate step.
+See AUDIT for the collection-wide coverage inventory and review limitations.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;
