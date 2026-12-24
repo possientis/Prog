@@ -12,10 +12,12 @@ assembly, C, and C++ programs calling an assembly function which calls
 printf, and the eight numbered printf argument examples. The extern suite
 also covers the quad/dword/word/byte C and C++ call chains (64-bit unsigned
 long, 32-bit unsigned int, 16-bit unsigned short, and 8-bit unsigned char).
-The multiplication suite covers unsigned 8-bit, 16-bit, and 32-bit multiplication.
+The multiplication suite covers unsigned 8-bit, 16-bit, 32-bit, and 64-bit
+multiplication. The 64-bit checker uses GCC's __uint128_t extension on both
+supported targets; no additional library is required.
 This is not yet a complete port of the x86 suites. The runner reports this
-limitation explicitly; unsigned 64-bit multiplication, signed
-multiplication, register, carry, and ISA examples are not yet ported.
+limitation explicitly; signed multiplication, register, carry, and ISA
+examples are not yet ported.
 The x86-specific hello_32bits compatibility-
 syscall example has no ARM64 counterpart.
 
@@ -40,6 +42,7 @@ Counterparts:
     mul/test_mul_8bits.s <-> ../64bits/mul/test_mul_8bits.asm
     mul/test_mul_16bits.s <-> ../64bits/mul/test_mul_16bits.asm
     mul/test_mul_32bits.s <-> ../64bits/mul/test_mul_32bits.asm
+    mul/test_mul_64bits.s <-> ../64bits/mul/test_mul_64bits.asm
 
 The C and C++ callers are shared, not copied:
     ../64bits/hello/hello_function.c
@@ -172,8 +175,32 @@ checks bring the total to 73,889,012 assertions per run. Boundaries include
 zero, UINT32_MAX, values around the signed 32-bit boundary, and values
 around the point where the product needs more than 32 bits. Coverage is
 sampled, not exhaustive. Native verification includes -O2 and
-undefined-behaviour sanitization. Unsigned 64-bit and all signed
-multiplication remain pending.
+undefined-behaviour sanitization.
+
+Unsigned 64-bit multiplication
+
+The mul runner also reuses ../64bits/mul/test_mul_64bits.c. The assembly
+interface still returns a pointer to a static structure containing the low
+64-bit word followed by the high 64-bit word, rather than returning a C
+128-bit integer. This buffer is overwritten on each valid call, so the
+interface is not reentrant or thread-safe, just like its x86 counterpart.
+
+The ARM version uses mul for the low product word and umulh for the high
+word, then stores both words and returns the buffer address. Cases 0-15
+exercise x0-x15; case 0 squares the second operand. The selector uses its
+low 16 bits. Unsupported selector halfwords return NULL without modifying
+the previous output. Only caller-saved registers are used; no stack frame
+is needed. Buffer addressing supports ordinary GCC PIE linking.
+
+The shared C test now compares both words exactly using __uint128_t, in
+addition to retaining the original modular assertion. It checks all
+3,748,096 original sampled operand cases, plus boundary products, pointer
+stability, invalid selectors, preservation of output on invalid calls, and
+wrapping selectors. Boundary values include zero, UINT64_MAX, and values
+around the 32-bit and signed 64-bit boundaries. Coverage remains sampled,
+not exhaustive. Native verification includes -O2 and undefined-behaviour
+sanitization. All unsigned multiplication examples from the active x86
+suite are now covered; signed multiplication remains pending.
 
 The arm64 directory mirrors the existing 64bits hierarchy
 without moving any x86 sources. The existing 32bits directory remains x86 code;

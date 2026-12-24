@@ -8,7 +8,7 @@ BUILD=$(mktemp -d "${TMPDIR:-.}/asm-mul.XXXXXX")
 trap 'rm -rf "$BUILD"' EXIT
 trap 'exit 1' HUP INT TERM
 
-for bits in 8 16 32
+for bits in 8 16 32 64
 do
   name=test_mul_${bits}bits
   printf '\nTesting ARM64 unsigned %s-bit multiplication...\n' "$bits"
@@ -18,4 +18,4 @@ do
   "$BUILD/$name"
 done
 
-printf '\nARM64 multiplication tests completed successfully (unsigned 8/16/32-bit only)\n\n'
+printf '\nARM64 multiplication tests completed successfully (unsigned 8/16/32/64-bit; signed pending)\n\n'
