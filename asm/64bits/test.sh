@@ -24,6 +24,9 @@ option=$(sh option.sh)
 # testing carry 
 ./carry/test.sh
 
+# testing callee-saved registers across carry/multiplication calls
+./abi/test.sh
+
 # testing isa
 ./isa/test.sh
 

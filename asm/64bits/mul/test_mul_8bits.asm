@@ -46,8 +46,10 @@ _al:
 _bl:
   dec dl
   jnz _cl
+  push rbx
   mov bl, sil     ; rsi -> bl
   mul bl          ; al*bl -> ax
+  pop rbx
   and rax, 0xffff ; keeping ax
   ret
 
@@ -151,8 +153,10 @@ _r11b:
 _r12b:
   dec dl
   jnz _r13b
+  push r12
   mov r12b, sil    ; rsi -> r12b
   mul r12b         ; al*r12b -> ax
+  pop r12
   and rax, 0xffff ; keeping ax
   ret
  
@@ -160,8 +164,10 @@ _r12b:
 _r13b:
   dec dl
   jnz _r14b
+  push r13
   mov r13b, sil    ; rsi -> r13b
   mul r13b         ; al*r13b -> ax
+  pop r13
   and rax, 0xffff ; keeping ax
   ret
 
@@ -169,8 +175,10 @@ _r13b:
 _r14b:
   dec dl
   jnz _r15b
+  push r14
   mov r14b, sil    ; rsi -> r14b
   mul r14b         ; al*r14b -> ax
+  pop r14
   and rax, 0xffff ; keeping ax
   ret
 
@@ -178,8 +186,10 @@ _r14b:
 _r15b:
   dec dl
   jnz error
+  push r15
   mov r15b, sil    ; rsi -> r15b
   mul r15b         ; al*r15b -> ax
+  pop r15
   and rax, 0xffff ; keeping ax
   ret
  

@@ -5,10 +5,10 @@ global sub_carry_8bits
 sub_carry_8bits:
 
   mov al, dil
-  mov bl, sil
-  sub al, bl
+  mov cl, sil
+  sub al, cl
   jc carry
-  xor rax, rax  ; no carry from addition
+  xor rax, rax  ; no borrow from subtraction
   ret
 carry:
   mov rax, 1

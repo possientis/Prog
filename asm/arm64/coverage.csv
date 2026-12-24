@@ -26,6 +26,7 @@ source,runner_status,port_status,arm64_counterpart,basis
 32bits/write-prog.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
 32bits/write-record.s,active-32,unmapped-active-32-source,,dependency of active legacy 32-bit tests
 64bits/ISA.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
+64bits/abi/check_preserved_gprs.s,active-64,mapped-active-64,arm64/abi/check_preserved_gprs.s,ABI regression counterpart (follow-up)
 64bits/abs.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
 64bits/add.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port
 64bits/and.asm,inactive,unmapped-outside-active-runners,,not part of completed active-64 port

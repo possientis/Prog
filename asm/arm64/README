@@ -17,6 +17,8 @@ and signed 8-bit, 16-bit, and 32-bit multiplication. The unsigned 64-bit
 checker uses GCC's __uint128_t extension on both supported targets; no
 additional library is required.
 The carry suite covers 8-bit addition carry and subtraction borrow.
+The ABI suite checks preserved general-purpose registers and stack balance
+across the active multiplication/carry functions, on both architectures.
 The register demonstration covers 128-bit SIMD loads, x/w views, narrow
 loads, and explicit partial-register updates.
 The ISA suite covers MOV/load-store, AND/OR/XOR, ADD/SUB, ADC/SBB, and CMP.
@@ -38,6 +40,7 @@ Counterparts:
 The hello .s mappings also cover the same-basename NASM .asm variants.
 coverage.csv distinguishes those syntax-variant mappings from explicit rows.
     register.s <-> ../64bits/register.s and ../64bits/register.asm
+    abi/check_preserved_gprs.s <-> ../64bits/abi/check_preserved_gprs.s
     hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
     hello/hello_write.s   <-> ../64bits/hello/hello_write.s
     hello/hello_macro.s   <-> ../64bits/hello/hello_macro.s
@@ -171,6 +174,40 @@ arguments are forwarded unchanged. The narrow adapters copy only their
 defined 4/2/1 bytes using ldr/str, ldrh/strh, or ldrb/strb; the rest of the
 8-byte stack argument slot is unspecified padding. Results occupy the low
 64/32/16/8 bits of x0 according to the return type.
+
+Preserved-register regressions
+
+Both native top-level runners include abi/test.sh. The C driver is shared:
+    ../64bits/abi/test_preserved_gprs.c
+It calls an architecture-specific assembly probe that saves the caller's
+preserved registers, installs canaries, makes the raw register-argument
+call, checks preservation, and restores the caller's original state.
+The probe never relies on the tested callee to preserve its own canaries.
+
+The x86 probe checks RBX/RBP/R12-R15, stack balance, and clear direction
+flag. The ARM probe checks X19-X29 and SP, maintaining a valid frame record.
+Good and deliberately clobbering fixture callees self-check the probes;
+the x86 probe clears DF again before returning from the bad-fixture test.
+This targets GPR/stack preservation, not SIMD state, unwinding metadata,
+all ABI obligations, or recovery from arbitrary stack corruption.
+
+The driver is compiled with -O2 and makes 652 target calls per run, plus
+two fixture self-checks. It covers all seven active multiplication
+functions and both carry functions, all selectors 0-15, invalid/wrapping
+selectors, and four input bit-pattern pairs. Carry functions have no
+selector, so they use one call per input pair. Arithmetic return values
+are ignored here and remain checked by the existing arithmetic suites.
+
+Before repair, the x86 regression reported 176 preservation failures.
+The flaw included RBX and R12-R15 selectors across every active multiply
+width/sign variant, not just byte multiplication. Each affected selector
+now pushes/pops the full preserved register around its operand exercise;
+the existing RBP/RSP demonstrations and result reconstruction are retained.
+The two x86 carry routines use caller-saved CL instead of BL. No ARM
+arithmetic change was needed; its probe passes the same shared cases.
+The inactive signed-64 multiplication TODO is deliberately not enabled
+or repaired by this active-function increment. See AUDIT for follow-up
+status; its original inventory counts remain a historical snapshot.
 
 Unsigned 8-bit multiplication
 

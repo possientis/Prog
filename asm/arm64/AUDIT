@@ -2,6 +2,10 @@ Assembly port audit
 ===================
 
 Snapshot: 2026-12-24, baseline commit 1f3e5117 (master).
+Follow-up: the verified active x86 register-preservation bugs have since
+been repaired with permanent regressions; see the follow-up section below.
+The baseline counts/findings below are historical. coverage.csv additionally
+includes the new ABI probe source and its ARM counterpart.
 Scope: tracked .asm/.s sources, runner wiring, selected implementation/test
 review, and native execution. This is not a full correctness proof.
 
@@ -157,8 +161,36 @@ were not all rerun during this audit. Audit reports are not functional fixes.
 
 Next decisions
 --------------
-First harden the checker weaknesses and repair the verified x86 ABI issues
-as a small separate increment, or resume coverage work with the legacy
+The verified active x86 ABI issues are repaired by the follow-up below.
+Further checker hardening remains, or resume coverage work with the legacy
 record/conversion programs. Keep those choices distinct: active-64 port
 completion is not whole-collection completion. Do not commit or silently
 rewrite the old examples merely to make an audit look green.
+
+Follow-up: active callable register-preservation repairs
+------------------------------------------------------
+The user authorised repair and regression coverage after this audit.
+New 64bits/abi and arm64/abi suites share test_preserved_gprs.c and run
+from both native top-level runners. They test preserved GPRs/stack, not
+all ABI properties or SIMD state. Good/bad fixtures validate the probes.
+
+Before repair, the x86 suite made 652 target calls and reported 176
+preservation failures across all nine active multiplication/carry targets.
+Besides the original RBX examples, every active multiply variant had
+R12-R15 selector clobbers. The affected selectors now save/restore the
+full register around MUL/IMUL; carry uses caller-saved CL instead of BL.
+Selectors, result reconstruction, and RBP/RSP exercises are unchanged.
+The inactive, unfinished signed-64 implementation/checker is not enabled
+or silently treated as repaired.
+
+The same driver passes on ARM without changing its arithmetic functions.
+Each normal ABI run makes 652 target calls plus two fixture self-checks,
+using -O2 for the C driver. These are ongoing regressions, unlike the
+original audit's three ad-hoc canaries. Functional arithmetic checks remain
+separate; successful register preservation alone is not a product proof.
+
+The added probe mapping makes the current inventory 51 mapped x86 source
+files corresponding to 37 ARM sources. The two compatibility exclusions,
+14 active legacy-32 source dependencies, and 85 outside-runner unmapped
+sources are unchanged. The original baseline inventory above remains
+explicitly dated rather than being rewritten to conceal audit history.

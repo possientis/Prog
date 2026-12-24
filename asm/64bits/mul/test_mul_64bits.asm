@@ -48,8 +48,10 @@ _rax:
 _rbx:
   dec dx
   jnz _rcx
+  push rbx
   mov rbx, rsi    ; rsi -> rbx
   mul rbx         ; rax*rbx -> rdx:rax
+  pop rbx
   jmp exit
 
 ; if dl == 2, <reg> = rcx
@@ -140,32 +142,40 @@ _r11:
 _r12:
   dec dx
   jnz _r13
+  push r12
   mov r12, rsi     ; rsi -> r12
   mul r12          ; rax*r12 -> rdx:rax
+  pop r12
   jmp exit
 
 ; if dl == 13, <reg> = r13
 _r13:
   dec dx
   jnz _r14
+  push r13
   mov r13, rsi     ; rsi -> r13
   mul r13          ; rax*r13 -> rdx:rax
+  pop r13
   jmp exit
 
 ; if dl == 14, <reg> = r14
 _r14:
   dec dx
   jnz _r15
+  push r14
   mov r14, rsi     ; rsi -> r14
   mul r14          ; rax*r14 -> rdx:rax
+  pop r14
   jmp exit
 
 ; if dl == 15, <reg> = r15
 _r15:
   dec dx
   jnz error
+  push r15
   mov r15, rsi     ; rsi -> r15
   mul r15          ; rax*r15 -> rdx:rax
+  pop r15
 
 exit:
   mov [output], rax   ; low 64 bits

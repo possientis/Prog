@@ -49,8 +49,10 @@ _ax:
 _bx:
   dec dx
   jnz _cx
+  push rbx
   mov bx, si      ; rsi -> bx
   mul bx          ; ax*bx -> dx:ax
+  pop rbx
   and rax, 0xffff ; keeping ax
   and rdx, 0xffff ; keeping dx
   shl edx, 16     ; aligning dx with dx:ax
@@ -187,8 +189,10 @@ _r11w:
 _r12w:
   dec dx
   jnz _r13w
+  push r12
   mov r12w, si    ; rsi -> r12w
   mul r12w        ; ax*r12w -> dx:ax
+  pop r12
   and rax, 0xffff ; keeping ax
   and rdx, 0xffff ; keeping dx
   shl edx, 16     ; aligning dx with dx:ax
@@ -199,8 +203,10 @@ _r12w:
 _r13w:
   dec dx
   jnz _r14w
+  push r13
   mov r13w, si    ; rsi -> r13w
   mul r13w        ; ax*r13w -> dx:ax
+  pop r13
   and rax, 0xffff ; keeping ax
   and rdx, 0xffff ; keeping dx
   shl edx, 16     ; aligning dx with dx:ax
@@ -211,8 +217,10 @@ _r13w:
 _r14w:
   dec dx
   jnz _r15w
+  push r14
   mov r14w, si    ; rsi -> r14w
   mul r14w        ; ax*r14w -> dx:ax
+  pop r14
   and rax, 0xffff ; keeping ax
   and rdx, 0xffff ; keeping dx
   shl edx, 16     ; aligning dx with dx:ax
@@ -223,8 +231,10 @@ _r14w:
 _r15w:
   dec dx
   jnz error
+  push r15
   mov r15w, si    ; rsi -> r15w
   mul r15w        ; ax*r15w -> dx:ax
+  pop r15
   and rax, 0xffff ; keeping ax
   and rdx, 0xffff ; keeping dx
   shl edx, 16     ; aligning dx with dx:ax

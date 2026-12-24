@@ -48,8 +48,10 @@ _eax:
 _ebx:
   dec dx
   jnz _ecx
+  push rbx
   mov ebx, esi        ; rsi -> ebx
   mul ebx             ; eax*ebx -> edx:eax
+  pop rbx
   and rax, 0xffffffff ; keeping eax
   shl rdx, 32         ; aligning edx with edx:eax
   add rax, rdx        ; result in rax
@@ -175,8 +177,10 @@ _r11d:
 _r12d:
   dec dx
   jnz _r13d
+  push r12
   mov r12d, esi       ; rsi -> r12d
   mul r12d            ; eax*r12d -> edx:eax
+  pop r12
   and rax, 0xffffffff ; keeping eax
   shl rdx, 32         ; aligning edx with edx:eax
   add rax, rdx        ; result in rax
@@ -186,8 +190,10 @@ _r12d:
 _r13d:
   dec dx
   jnz _r14d
+  push r13
   mov r13d, esi       ; rsi -> r13d
   mul r13d            ; eax*r13d -> edx:eax
+  pop r13
   and rax, 0xffffffff ; keeping eax
   shl rdx, 32         ; aligning edx with edx:eax
   add rax, rdx        ; result in rax
@@ -197,8 +203,10 @@ _r13d:
 _r14d:
   dec dx
   jnz _r15d
+  push r14
   mov r14d, esi       ; rsi -> r14d
   mul r14d            ; eax*r14d -> edx:eax
+  pop r14
   and rax, 0xffffffff ; keeping eax
   shl rdx, 32         ; aligning edx with edx:eax
   add rax, rdx        ; result in rax
@@ -208,8 +216,10 @@ _r14d:
 _r15d:
   dec dx
   jnz error
+  push r15
   mov r15d, esi       ; rsi -> r15d
   mul r15d            ; eax*r15d -> edx:eax
+  pop r15
   and rax, 0xffffffff ; keeping eax
   shl rdx, 32         ; aligning edx with edx:eax
   add rax, rdx        ; result in rax
