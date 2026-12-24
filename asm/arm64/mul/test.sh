@@ -28,4 +28,6 @@ do
   "$BUILD/$name"
 done
 
-printf '\nARM64 multiplication tests completed successfully (unsigned 8/16/32/64-bit; signed 8/16/32-bit)\n\n'
+printf '%s\n' '' 'ARM64 multiplication tests completed successfully' \
+  '  Unsigned: 8/16/32/64-bit' \
+  '  Signed: 8/16/32-bit' ''

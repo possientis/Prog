@@ -17,4 +17,6 @@ do
   "$BUILD/$name" > "$BUILD/actual"
   cmp "$BUILD/expected" "$BUILD/actual"
 done
-printf '\nARM64 ISA tests completed successfully (MOV/load-store, AND/OR/XOR, ADD/SUB; ADC/SBB and CMP pending)\n\n'
+printf '%s\n' '' 'ARM64 ISA tests completed successfully' \
+  '  Covered: MOV/load-store, AND/OR/XOR, ADD/SUB' \
+  '  Pending: ADC/SBB and CMP' ''

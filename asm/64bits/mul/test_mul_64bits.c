@@ -167,8 +167,8 @@ int main()
   check_product(3,UINT64_MAX,65537);
   check_product(3,UINT64_MAX,-65536);
 
-  printf("\nA total number of %lu sampled operand cases were checked, "
-         "plus boundary and selector cases\n", count);
+  printf("\nA total number of %lu sampled operand cases were checked\n"
+         "  plus boundary and selector cases\n", count);
 
   return 0;
 }
