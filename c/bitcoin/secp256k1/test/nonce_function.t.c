@@ -19,8 +19,8 @@ int test_nonce_function()
 
   fprintf(stderr,"\ntesting rfc6979 nonce function...\n");
 
-  assert(sizeof(f1) == 8);
-  assert(sizeof(f2) == 8);
+  assert(f1 != NULL);
+  assert(f2 != NULL);
 
   callback_data.in = "nonce_function.0";
   callback_data.out = 0;

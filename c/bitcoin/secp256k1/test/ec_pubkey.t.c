@@ -76,40 +76,40 @@ static int test_ec_pubkey_parse()
   assert(value == 1);         // public key is valid
   assert(callback_data.out == 0); // no error 
   
-  // NULL context
+  // Static context
   callback_data.in = "pubkey_parse.0";
   callback_data.out = 0;
-  value = secp256k1_ec_pubkey_parse(NULL, &pub, pubkey_bytes1, 33); 
+  value = secp256k1_ec_pubkey_parse(secp256k1_context_static, &pub, pubkey_bytes1, 33);
   assert(value == 1);         // public key is valid
   assert(callback_data.out == 0); // no error
 
   callback_data.in = "pubkey_parse.0";
   callback_data.out = 0;
-  value = secp256k1_ec_pubkey_parse(NULL, &pub, pubkey_bytes2, 33); 
+  value = secp256k1_ec_pubkey_parse(secp256k1_context_static, &pub, pubkey_bytes2, 33);
   assert(value == 1);         // public key is valid
   assert(callback_data.out == 0); // no error
 
   callback_data.in = "pubkey_parse.0";
   callback_data.out = 0;
-  value = secp256k1_ec_pubkey_parse(NULL, &pub, pubkey_bytes3, 33); 
+  value = secp256k1_ec_pubkey_parse(secp256k1_context_static, &pub, pubkey_bytes3, 33);
   assert(value == 0);         // public key is invalid
   assert(callback_data.out == 0); // but no error
 
   callback_data.in = "pubkey_parse.0";
   callback_data.out = 0;
-  value = secp256k1_ec_pubkey_parse(NULL, &pub, pubkey_bytes4, 65); 
+  value = secp256k1_ec_pubkey_parse(secp256k1_context_static, &pub, pubkey_bytes4, 65);
   assert(value == 1);         // public key is valid
   assert(callback_data.out == 0); // no error
 
   callback_data.in = "pubkey_parse.0";
   callback_data.out = 0;
-  value = secp256k1_ec_pubkey_parse(NULL, &pub, pubkey_bytes5, 65); 
+  value = secp256k1_ec_pubkey_parse(secp256k1_context_static, &pub, pubkey_bytes5, 65);
   assert(value == 0);         // public key is invalid
   assert(callback_data.out == 0); // but no error 
 
   callback_data.in = "pubkey_parse.0";
   callback_data.out = 0;
-  value = secp256k1_ec_pubkey_parse(NULL, &pub, pubkey_bytes6, 33); 
+  value = secp256k1_ec_pubkey_parse(secp256k1_context_static, &pub, pubkey_bytes6, 33);
   assert(value == 1);         // public key is valid
   assert(callback_data.out == 0); // no error 
  
@@ -117,74 +117,62 @@ static int test_ec_pubkey_parse()
   callback_data.in = "pubkey_parse.1";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, NULL, pubkey_bytes1, 33); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.2";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, NULL, pubkey_bytes2, 33); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.3";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, NULL, pubkey_bytes3, 33); 
-  assert(value == 0);         // invald call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.4";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, NULL, pubkey_bytes4, 65); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.5";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, NULL, pubkey_bytes5, 65); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.6";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, NULL, pubkey_bytes6, 33); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback 
   
   // NULL bytes pointer
   callback_data.in = "pubkey_parse.7";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, &pub, NULL, 33); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.8";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, &pub, NULL, 33); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.9";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, &pub, NULL, 33); 
-  assert(value == 0);         // invald call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.10";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, &pub, NULL, 65); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.11";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, &pub, NULL, 65); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback
 
   callback_data.in = "pubkey_parse.12";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_parse(ctx, &pub, NULL, 33); 
-  assert(value == 0);         // invalid call
   assert(callback_data.out == 42);// data returned from callback 
 
   // pubkey_bytes1 (compressed) and pubkey_bytes4 (uncompressed)
@@ -222,17 +210,14 @@ static int test_ec_pubkey_serialize(int flag)
   callback_data.out = 0;
   memset(buffer,0x00, 65);
   value = secp256k1_ec_pubkey_serialize(ctx, buffer, &size, &pub1, flag);
-  assert(value == 0);               // serialization failed
-  assert(size == expected_size - 1);// size unchanged here
-  assert(is_all_null(buffer, 65));  // output buffer unaffected 
   assert(callback_data.out == 42);      // call back return value
 
-  // NULL context
+  // Static context
   size = 65;
   callback_data.in = "pubkey_serialize.0";               
   callback_data.out = 0;
   memset(buffer,0x00, 65);
-  value = secp256k1_ec_pubkey_serialize(NULL, buffer, &size, &pub1, flag);
+  value = secp256k1_ec_pubkey_serialize(secp256k1_context_static, buffer, &size, &pub1, flag);
   assert(value == 1);               // serialization succeeded
   assert(size == expected_size);    // 33 bytes written
   assert(memcmp(buffer, bytes, expected_size) == 0);
@@ -244,9 +229,6 @@ static int test_ec_pubkey_serialize(int flag)
   callback_data.out = 0;
   memset(buffer,0x00, 65);
   value = secp256k1_ec_pubkey_serialize(ctx, NULL, &size, &pub1, flag);
-  assert(value == 0);               // serialization failed
-  assert(size == 0);                // 0 bytes written
-  assert(is_all_null(buffer,65));   // output buffer unaffected
   assert(callback_data.out == 42);      // call back return value
 
   // NULL output buffer size pointer
@@ -255,9 +237,6 @@ static int test_ec_pubkey_serialize(int flag)
   callback_data.out = 0;
   memset(buffer,0x00, 65);
   value = secp256k1_ec_pubkey_serialize(ctx, buffer, NULL, &pub1, flag);
-  assert(value == 0);               // serialization failed
-  assert(size == 65);               // size unaffected
-  assert(is_all_null(buffer,65));   // output buffer unaffected
   assert(callback_data.out == 42);      // call back return value
 
   // NULL input pubkey pointer
@@ -266,9 +245,6 @@ static int test_ec_pubkey_serialize(int flag)
   callback_data.out = 0;
   memset(buffer,0x00, 65);
   value = secp256k1_ec_pubkey_serialize(ctx, buffer, &size, NULL, flag);
-  assert(value == 0);               // serialization failed
-  assert(size == 0);                // 0 bytes written
-  assert(is_all_null(buffer,65));   // output buffer unaffected
   assert(callback_data.out == 42);      // call back return value
 
   // normal call
@@ -297,7 +273,7 @@ static int test_ec_pubkey_create()
 
   fprintf(stderr,"\ntesting public key creation from private key...\n");
 
-  // NULL context
+  // NULL context (unsupported)
   /* Segmentation fault 
   callback_data.in = "pubkey_create.0";
   callback_data.out = 0;
@@ -312,7 +288,6 @@ static int test_ec_pubkey_create()
   callback_data.in = "pubkey_create.1";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_create(ctx, NULL, priv_bytes1);
-  assert(value == 0);                   // creation failed
   assert(callback_data.out == 42);
 
   // NULL input pointer
@@ -320,9 +295,7 @@ static int test_ec_pubkey_create()
   callback_data.out = 0;
   memset(&pub,0x00, 64);
   value = secp256k1_ec_pubkey_create(ctx, &pub, NULL);
-  assert(value == 0);                   // creation failed
   assert(callback_data.out == 42);
-  assert(is_all_null(&pub,64));
 
 
   // normal call
@@ -363,7 +336,7 @@ static int test_ec_pubkey_tweak_add()
 
   // adding tweak to underlying private key
   memcpy(priv, priv_bytes1, 32);
-  value = secp256k1_ec_privkey_tweak_add(ctx, priv, tweak_bytes);
+  value = secp256k1_ec_seckey_tweak_add(ctx, priv, tweak_bytes);
   assert(value == 1);
 
   // creating pubkey corresponding to tweaked private key
@@ -388,7 +361,6 @@ static int test_ec_pubkey_tweak_add()
   callback_data.in = "pubkey_tweak_add.1"; 
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_tweak_add(ctx, NULL, tweak_bytes);
-  assert(value == 0);
   assert(callback_data.out == 42);
 
   // NULL input pointer
@@ -396,7 +368,6 @@ static int test_ec_pubkey_tweak_add()
   callback_data.in = "pubkey_tweak_add.2"; 
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_tweak_add(ctx, &pub, NULL);
-  assert(value == 0);
   assert(callback_data.out == 42);
 
   // normal call
@@ -443,7 +414,6 @@ static int test_ec_pubkey_tweak_mul()
   callback_data.in = "pubkey_tweak_mul.1";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_tweak_mul(ctx, NULL, tweak);
-  assert(value == 0);
   assert(callback_data.out == 42);
 
   // NULL input pointer
@@ -453,7 +423,6 @@ static int test_ec_pubkey_tweak_mul()
   callback_data.in = "pubkey_tweak_mul.2";
   callback_data.out = 0;
   value = secp256k1_ec_pubkey_tweak_mul(ctx, &pub, NULL);
-  assert(value == 0);
   assert(callback_data.out == 42);
 
 

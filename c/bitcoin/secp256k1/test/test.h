@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include<secp256k1.h>
 
+/* Illegal-argument tests check the callback only: the API leaves return
+ * values and output arguments undefined after that callback returns. */
 typedef struct {const char* in; int out;} callback_t;
 
 // testing functions

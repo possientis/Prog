@@ -28,10 +28,10 @@ static int test_ec_seckey_verify()
 
   fprintf(stderr,"\ntesting veryfying secret keys...\n");
   
-  // NULL context 
+  // Static context
   callback_data.in = "seckey_verify.0";             
   callback_data.out = 0;
-  value = secp256k1_ec_seckey_verify(NULL, priv_bytes1);
+  value = secp256k1_ec_seckey_verify(secp256k1_context_static, priv_bytes1);
   assert(value == 1);
   assert(callback_data.out == 0);
 
@@ -39,7 +39,6 @@ static int test_ec_seckey_verify()
   callback_data.in = "seckey_verify.1";             
   callback_data.out = 0;
   value = secp256k1_ec_seckey_verify(ctx, NULL);
-  assert(value == 0);
   assert(callback_data.out == 42);
 
 
@@ -102,13 +101,13 @@ static int test_ec_privkey_tweak_add()
 
   fprintf(stderr,"\ntesting privkey_tweak_add...\n");
 
-  // NULL context (tweak of 1)
+  // Static context (tweak of 1)
   memcpy(seckey, priv_bytes1, 32);
   memset(tweak,0x00, 32);
   tweak[31] = 0x01;         // low order byte changed to 1 (big endian)
   callback_data.in = "privkey_tweak_add.0";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_add(NULL,seckey,tweak);
+  value = secp256k1_ec_seckey_tweak_add(secp256k1_context_static,seckey,tweak);
   assert(value == 1);
   assert(callback_data.out == 0);              
   assert(memcmp(seckey, priv_bytes1, 31) == 0); // equality 31 bytes only 
@@ -120,8 +119,7 @@ static int test_ec_privkey_tweak_add()
   tweak[31] = 0x01;         // low order byte changed to 1 (big endian)
   callback_data.in = "privkey_tweak_add.1";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_add(ctx,NULL,tweak);
-  assert(value == 0);
+  value = secp256k1_ec_seckey_tweak_add(ctx,NULL,tweak);
   assert(callback_data.out == 42);              // callback return value              
   // NULL input buffer (tweak of ...)
   memcpy(seckey, priv_bytes1, 32);
@@ -129,15 +127,14 @@ static int test_ec_privkey_tweak_add()
   tweak[31] = 0x01;         // low order byte changed to 1 (big endian)
   callback_data.in = "privkey_tweak_add.2";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_add(ctx,seckey,NULL);
-  assert(value == 0);
+  value = secp256k1_ec_seckey_tweak_add(ctx,seckey,NULL);
   assert(callback_data.out == 42);              // callback return value              
   // normal call (tweak of 0)
   memcpy(seckey, priv_bytes1, 32);
   memset(tweak,0x00, 32);
   callback_data.in = "privkey_tweak_add.0";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_add(ctx,seckey,tweak);
+  value = secp256k1_ec_seckey_tweak_add(ctx,seckey,tweak);
   assert(value == 1);
   assert(callback_data.out == 0);              
   assert(memcmp(seckey, priv_bytes1, 32) == 0); // checking correctness
@@ -148,7 +145,7 @@ static int test_ec_privkey_tweak_add()
   tweak[31] = 0x01;         // low order byte changed to 1 (big endian)
   callback_data.in = "privkey_tweak_add.0";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_add(ctx,seckey,tweak);
+  value = secp256k1_ec_seckey_tweak_add(ctx,seckey,tweak);
   assert(value == 1);
   assert(callback_data.out == 0);              
   assert(memcmp(seckey, priv_bytes1, 31) == 0); // equality 31 bytes only 
@@ -160,7 +157,7 @@ static int test_ec_privkey_tweak_add()
   tweak[31] = 0x01;                 // low order byte changed to 1 (big endian)
   callback_data.in = "privkey_tweak_add.0";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_add(ctx,seckey,tweak);
+  value = secp256k1_ec_seckey_tweak_add(ctx,seckey,tweak);
   assert(value == 0);               // failure 
   assert(callback_data.out == 0);   // but no error            
 
@@ -176,13 +173,13 @@ static int test_ec_privkey_tweak_mul()
   unsigned char tweak[32];
   unsigned char check[32];
 
-  // NULL context (tweak of 1)
+  // Static context (tweak of 1)
   memcpy(priv, priv_bytes1, 32);
   memset(tweak,0x00, 32);
   tweak[31] = 0x01;                 // low order byte set to 1 (big endian)
   callback_data.in = "privkey_tweak_mul.0";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_mul(NULL,priv,tweak);
+  value = secp256k1_ec_seckey_tweak_mul(secp256k1_context_static,priv,tweak);
   assert(value == 1);                
   assert(callback_data.out == 0);              
   assert(memcmp(priv, priv_bytes1, 32) == 0); // no impact
@@ -193,8 +190,7 @@ static int test_ec_privkey_tweak_mul()
   tweak[31] = 0x01;                 // low order byte set to 1 (big endian)
   callback_data.in = "privkey_tweak_mul.1";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_mul(ctx, NULL,tweak);
-  assert(value == 0);                
+  value = secp256k1_ec_seckey_tweak_mul(ctx, NULL,tweak);
   assert(callback_data.out == 42);              
 
   // NULL input pointer (tweak of ...)
@@ -203,8 +199,7 @@ static int test_ec_privkey_tweak_mul()
   tweak[31] = 0x01;                 // low order byte set to 1 (big endian)
   callback_data.in = "privkey_tweak_mul.1";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_mul(ctx, priv,NULL);
-  assert(value == 0);                
+  value = secp256k1_ec_seckey_tweak_mul(ctx, priv,NULL);
   assert(callback_data.out == 42);              
 
 
@@ -214,7 +209,7 @@ static int test_ec_privkey_tweak_mul()
   tweak[31] = 0x01;                 // low order byte set to 1 (big endian)
   callback_data.in = "privkey_tweak_mul.0";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_mul(ctx,priv,tweak);
+  value = secp256k1_ec_seckey_tweak_mul(ctx,priv,tweak);
   assert(value == 1);                
   assert(callback_data.out == 0);              
   assert(memcmp(priv, priv_bytes1, 32) == 0); // no impact
@@ -224,10 +219,10 @@ static int test_ec_privkey_tweak_mul()
   memset(tweak,0x00, 32);
   callback_data.in = "privkey_tweak_mul.0";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_mul(ctx,priv,tweak);
+  value = secp256k1_ec_seckey_tweak_mul(ctx,priv,tweak);
   assert(value == 0);                         // tweak failed                
   assert(callback_data.out == 0);             // but no error 
-  assert(is_all_null(priv,32));               // output altered despite error 
+  // The secret-key output is unspecified after a failed tweak.
 
   // normal call (tweak of 2)
   memcpy(priv, priv_bytes1, 32);
@@ -237,7 +232,7 @@ static int test_ec_privkey_tweak_mul()
   tweak[31] = 0x02;                 // low order byte set to 2 (big endian)
   callback_data.in = "privkey_tweak_mul.0";
   callback_data.out = 0;
-  value = secp256k1_ec_privkey_tweak_mul(ctx,priv,tweak);
+  value = secp256k1_ec_seckey_tweak_mul(ctx,priv,tweak);
   assert(value == 1);                
   assert(callback_data.out == 0);              
   assert(priv[0] == (0x1e << 1) + 1); 

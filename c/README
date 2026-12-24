@@ -1,0 +1,50 @@
+C example tests
+==============
+
+Run ./test.sh on Linux with GCC, gcov, pkg-config and libsecp256k1
+headers/library installed. GCC and gcov should come from the same toolchain.
+The secp256k1 runner discovers the installed library through pkg-config
+(libsecp256k1), not an architecture-specific build under ~/Libs.
+The repaired examples are tested with libsecp256k1 0.7.0.
+
+The bitcoin, dlopen, execve and gcov runners build native executables in
+mktemp directories and remove them on exit, including build/test failures.
+Their runners can also be invoked directly from another working directory.
+The remaining older runners expect the checkout at ~/Prog/c.
+
+Bitcoin/secp256k1
+-----------------
+This exercises the installed library's public API: contexts, callbacks,
+secret-key validation and tweaks, public-key parsing/serialization/creation
+and tweaks, signature parsing/serialization/verification/normalization,
+and deterministic signing/nonces against the existing fixed test vectors.
+Assertions remain enabled.
+
+The current API uses ec_seckey_tweak_add/mul, not ec_privkey_tweak_add/mul.
+Use secp256k1_context_static, not NULL, for operations permitting a static
+context. Other operations use the allocated context.
+
+Illegal-argument tests check that the installed callback was called. The
+library explicitly leaves return values and output buffers undefined after
+that callback returns, so those implementation-specific assertions have
+been removed. Invalid public keys are tested as serialized input rather
+than by inventing the internal representation of an opaque key object.
+The signature DER fixture initializes its output capacity and allocates
+space for the deliberately invalid trailing byte.
+
+The old modified library in bitcoin/secp256k1/clone remains excluded; it is
+not compatible with these current-API tests. The runner states this rather
+than claiming to test it.
+
+Dynamic loading
+---------------
+Builds and loads libfoo.so, resolves and calls foo, and dynamically resolves
+cos from glibc's libm.so.6. Library arguments follow source/object files on
+the link command line. Lookup/load errors propagate as test failures.
+
+Coverage
+--------
+Compiles coverage.c separately to coverage.o before linking. This gives
+gcov stable coverage.gcno/gcda names instead of GCC's executable-prefixed
+names for a combined compile/link command. The example executes once and
+displays its annotated line-execution report.

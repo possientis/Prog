@@ -121,6 +121,8 @@ int is_all_null(const void *ptr, size_t size)
 
 int test_setup(){
 
+  secp256k1_selftest();
+
   ctx = secp256k1_context_create
       ( SECP256K1_CONTEXT_VERIFY 
       | SECP256K1_CONTEXT_SIGN

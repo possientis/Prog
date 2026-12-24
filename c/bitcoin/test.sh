@@ -1,8 +1,8 @@
-#/bin/sh
+#!/bin/sh
 
 set -e 
-DIR=${HOME}/Prog/c/bitcoin
-cd ${DIR}
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$DIR"
 
 ./secp256k1/test.sh
 

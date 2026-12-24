@@ -1,46 +1,24 @@
+#!/bin/sh
 set -e
-if [ -z "$1" ]; then
-  echo "usage ./$0 [ main | clone ]"
+if [ "${1:-}" != main ]; then
+  echo "usage: sh $0 main" >&2
   exit 1
 fi
 
-if [ "$1" == "main" ]; then
-  LDFLAGS="-L${HOME}/Libs/secp256k1/.libs"
-  CPPFLAGS="-I${HOME}/Libs/secp256k1/include"
-  CLONE=0
-  LD_LIBRARY_PATH="${HOME}/Libs/secp256k1/.libs"
-elif [ "$1" == "clone" ]; then
-  LDFLAGS="-L${HOME}/Prog/c/bitcoin/secp256k1/clone/.libs"
-  CPPFLAGS="-I${HOME}/Prog/c/bitcoin/secp256k1/clone/include"
-  CLONE=1
-  LD_LIBRARY_PATH="${HOME}/Prog/c/bitcoin/secp256k1/clone/.libs"
-else
-  echo "usage ./$0 [ main | clone ]"
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$DIR"
+if ! pkg-config --exists libsecp256k1; then
+  echo "Requires libsecp256k1 development files and pkg-config." >&2
   exit 1
 fi
 
+BUILD=$(mktemp -d "${TMPDIR:-/tmp}/secp256k1-test.XXXXXX")
+trap 'rm -rf "$BUILD"' EXIT
+trap 'exit 1' HUP INT TERM
 
-gcc -c $CPPFLAGS -DCLONE=$CLONE main.c
-gcc -c $CPPFLAGS test.c
-gcc -c $CPPFLAGS macro.t.c
-gcc -c $CPPFLAGS context.t.c
-gcc -c $CPPFLAGS callback.t.c
-gcc -c $CPPFLAGS ec_pubkey.t.c
-gcc -c $CPPFLAGS ecdsa_signature.t.c
-gcc -c $CPPFLAGS nonce_function.t.c
-gcc -c $CPPFLAGS ec_seckey.t.c
-
-gcc $LDFLAGS -o a.out -lsecp256k1 \
-  main.o \
-  test.o \
-  macro.t.o \
-  context.t.o \
-  callback.t.o \
-  ec_pubkey.t.o \
-  ecdsa_signature.t.o \
-  nonce_function.t.o \
-  ec_seckey.t.o
-
-export LD_LIBRARY_PATH
-./a.out
-./clean.sh
+# Keep assertions enabled; library options must follow the source files.
+gcc -std=c11 -DCLONE=0 $(pkg-config --cflags libsecp256k1) \
+  main.c test.c macro.t.c context.t.c callback.t.c ec_pubkey.t.c \
+  ecdsa_signature.t.c nonce_function.t.c ec_seckey.t.c \
+  -o "$BUILD/test" $(pkg-config --libs libsecp256k1)
+"$BUILD/test"

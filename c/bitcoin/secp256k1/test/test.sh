@@ -1,17 +1,16 @@
 #!/bin/sh
 
 set -e 
-DIR=${HOME}/Prog/c/bitcoin/secp256k1/test
-cd ${DIR}
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$DIR"
 
 echo
 echo "testing main secp256k1 library..."
-bash run.sh main
+sh run.sh main
 echo
 
 echo
-echo "testing cloned secp256k1 library..."
-# bash run.sh clone # broken
+echo "Legacy cloned secp256k1 library is not tested."
 echo
 
 echo
