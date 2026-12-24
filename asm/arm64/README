@@ -17,12 +17,15 @@ and signed 8-bit, 16-bit, and 32-bit multiplication. The unsigned 64-bit
 checker uses GCC's __uint128_t extension on both supported targets; no
 additional library is required.
 The carry suite covers 8-bit addition carry and subtraction borrow.
+The register demonstration covers 128-bit SIMD loads, x/w views, narrow
+loads, and explicit partial-register updates.
 This is not yet a complete port of the x86 suites. The runner reports this
-limitation explicitly; register and ISA examples are not yet ported.
+limitation explicitly; ISA examples are not yet ported.
 The x86-specific hello_32bits compatibility-
 syscall example has no ARM64 counterpart.
 
 Counterparts:
+    register.s <-> ../64bits/register.s and ../64bits/register.asm
     hello/hello_syscall.s <-> ../64bits/hello/hello_syscall.s
     hello/hello_write.s   <-> ../64bits/hello/hello_write.s
     hello/hello_macro.s   <-> ../64bits/hello/hello_macro.s
@@ -83,6 +86,40 @@ x0-x7, including the format in x0. Unlike the x86 examples numbered 6 and
 7, the ARM64 versions need no stack arguments. They still save the frame
 pointer and return address in a 16-byte stack frame across the printf call.
 These examples do not yet test passing a ninth argument on the stack.
+
+Register views and SIMD loads
+
+register.s is a single AArch64 analogue of both x86 register examples.
+The two x86 sources illustrate AT&T and Intel syntax; there is no reason
+to duplicate the ARM example just to reproduce that syntax distinction.
+It retains their two double values and 64/32/16/8-bit data values. It loads
+q0-q15 as the analogue of the original xmm0-xmm15 loads, checking both
+64-bit lanes of each vector. The 256-bit YMM load is commented out in both
+x86 sources; this example does not assume a fixed 256-bit ARM equivalent.
+
+The general-purpose exercises use x0-x15 and their w0-w15 views. Reading
+W obtains the low 32 bits of X; writing W clears the upper 32 bits of X,
+as an x86 32-bit register write also does. Unlike x86 AX/AL/AH-style
+partial writes, ldrh/ldrb write zero-extended results through W and do not
+preserve the other bits of X. ARM has no 16/8-bit general-purpose aliases
+or native high-byte GPR alias. Separate bfi examples explicitly update
+bits 0-15, 0-7, and 8-15 while preserving all other bits of a 64-bit value.
+These illustrate the analogous operation, not identical register naming
+or intermediate state across architectures.
+
+The program makes 100 internal register comparisons: 32 vector-lane
+checks, 64 full-width checks after the four load-width groups, one W-view
+check, and three partial-update checks. Failure exits with status 1 before
+printing the banner. Success writes exactly "register.s is running ...\n"
+and exits with status 0; a short or failed write also fails. This is a
+standalone Linux _start, not a callable ABI function. It makes no function
+calls and leaves SP untouched, unlike the x86 register-loading exercises.
+
+Run ./test_register.sh here for the focused test. It assembles and links
+with as/ld, checks exit status and exact output with cmp, and cleans its
+temporary build directory. The top-level runner includes it. Native
+verification also confirms that deliberately corrupting each kind of
+load, W-view copy, or partial update is detected by the internal checks.
 
 Extern calls
 
