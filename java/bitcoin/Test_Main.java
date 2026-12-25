@@ -3,6 +3,7 @@ public class Test_Main {
 
     Test_Abstract test; 
 
+    test = new Test_NativeBridge(); test.run();
     test = new Test_ECKey(); test.run();
     test = new Test_ECKey_ECDSASignature(); test.run();             
     test = new Test_VersionedChecksummedBytes(); test.run();

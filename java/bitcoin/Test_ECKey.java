@@ -5,7 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.lang.Math;
-import javax.xml.bind.DatatypeConverter;
+import java.util.HexFormat;
 import java.security.SecureRandom;
 import java.security.SignatureException;
 import java.nio.charset.Charset;
@@ -403,9 +403,7 @@ public class Test_ECKey extends Test_Abstract {
     StringBuilder builder = new StringBuilder("  addr:");
     builder.append(key.toAddress(params));
     builder.append("  hash160:");
-    String hash = DatatypeConverter.
-                  printHexBinary(key.getPubKeyHash()).
-                  toLowerCase();
+    String hash = HexFormat.of().formatHex(key.getPubKeyHash());
     builder.append(hash);
     builder.append("  creationTimeSeconds:");
     builder.append(Long.valueOf(key.getCreationTimeSeconds()).toString());
@@ -1213,7 +1211,7 @@ public class Test_ECKey extends Test_Abstract {
     // random key
     ECKey key = new ECKey();
     byte[] priv = key.getPrivKeyBytes();
-    String hex1 = DatatypeConverter.printHexBinary(priv).toLowerCase();
+    String hex1 = HexFormat.of().formatHex(priv);
     String hex2 = key.getPrivateKeyAsHex();
     checkEquals(hex1, hex2, "checkGetPrivateKeyAsHex.2");
   }

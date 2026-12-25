@@ -1,4 +1,4 @@
-import javax.xml.bind.DatatypeConverter;
+import java.util.HexFormat;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -223,7 +223,7 @@ public class Test_NetworkParameters extends Test_Abstract {
 
 
   private static final HttpDiscovery.Details[] _getHttpSeeds() {
-    byte[] pub = DatatypeConverter.parseHexBinary(_getAndreasSchildbachPubKey());
+    byte[] pub = HexFormat.of().parseHex(_getAndreasSchildbachPubKey());
     ECKey key = ECKey.fromPublicOnly(pub);
     URI uri = URI.create("http://httpseed.bitcoin.schildbach.de/peers");
     return new HttpDiscovery.Details[] {
@@ -328,7 +328,7 @@ public class Test_NetworkParameters extends Test_Abstract {
 
   public void checkSATOSHI_KEY(){
     byte[] check1 = NetworkParameters.SATOSHI_KEY;
-    byte[] check2 = DatatypeConverter.parseHexBinary(_satoshiKey);
+    byte[] check2 = HexFormat.of().parseHex(_satoshiKey);
     checkCondition(Arrays.equals(check1, check2), "checkSATOSHI_KEY.1");
   }
 
@@ -508,7 +508,7 @@ public class Test_NetworkParameters extends Test_Abstract {
 
   public void checkGetAlertSigningKey(){
     byte[] main = NetworkParameters.SATOSHI_KEY;
-    byte[] test = DatatypeConverter.parseHexBinary(_testNetKey);
+    byte[] test = HexFormat.of().parseHex(_testNetKey);
     byte[] check1 = _params1.getAlertSigningKey();
     byte[] check2 = _params2.getAlertSigningKey();
     byte[] check3 = _params3.getAlertSigningKey();

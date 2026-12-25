@@ -1,12 +1,16 @@
 #!/bin/sh
+set -e
 
-set -e 
-DIR=${HOME}/Prog/java/bitcoin
-cd ${DIR}
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$DIR"
 
-rm -f *.class
-./compile.sh Test_Main.java 
-./run.sh Test_Main
-rm -f *.class
+TMP_BASE=${TMPDIR:-${HOME}/.cache}
+mkdir -p "$TMP_BASE"
+BUILD=$(mktemp -d "$TMP_BASE/bitcoinj-test.XXXXXX")
+trap 'rm -rf "$BUILD"' EXIT
 
-echo '\nbitcoinj test completed successfully\n'
+sh ./build-native.sh "$BUILD"
+./compile.sh -d "$BUILD" Test_Main.java
+BITCOINJ_NATIVE_DIR="$BUILD" BITCOINJ_CLASSES="$BUILD" ./run.sh Test_Main
+
+printf '\nbitcoinj test completed successfully\n\n'

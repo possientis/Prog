@@ -3,7 +3,7 @@ import java.io.FileOutputStream;
 import java.io.File;
 import java.math.BigInteger;
 import java.security.MessageDigest;
-import javax.xml.bind.DatatypeConverter;
+import java.util.HexFormat;
 
 
 import org.bitcoinj.core.Sha256Hash;
@@ -320,7 +320,7 @@ public class Test_Sha256Hash extends Test_Abstract {
   public void checktoString(){
     Sha256Hash hash = getRandomHash();
     String s1 = hash.toString();
-    String s2 = DatatypeConverter.printHexBinary(hash.getBytes()).toLowerCase();
+    String s2 = HexFormat.of().formatHex(hash.getBytes());
     checkEquals(s1, s2, "checkToString.1");
   }
 
@@ -338,7 +338,7 @@ public class Test_Sha256Hash extends Test_Abstract {
   }
   public void checkWrapFromString(){
     byte[] bytes = getRandomBytes(32);
-    String s = DatatypeConverter.printHexBinary(bytes).toLowerCase();
+    String s = HexFormat.of().formatHex(bytes);
     Sha256Hash hash1 = Sha256Hash.wrap(s);  // s needs to be lower case
     Sha256Hash hash2 = Sha256Hash.wrap(bytes);
     checkEquals(hash1, hash2, "checkWrapFromString.1");
