@@ -4,7 +4,7 @@ set -e
 DIR=${HOME}/Prog/gradle/todo-scala
 cd ${DIR}
 
-gradle build
+gradle clean build
 # not testing program
 gradle clean
 

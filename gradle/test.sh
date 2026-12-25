@@ -14,12 +14,12 @@ cat ${HOME}/.gradle/gradle.properties | grep 'org\.gradle\.daemon=true'
 ./todo-webapp/test.sh
 ./todo-multi/test.sh
 ./todo-eclipse/test.sh
-# ./todo-scala/test.sh TODO (issue raised in stack)
+./todo-scala/test.sh
 ./props/test.sh
 ./wrapper/test.sh
 ./dependency/test.sh
 ./pogo/test.sh
 ./ant/test.sh
-# ./maven/test.sh  TODO
+./maven/test.sh
 
 echo '\nAll gradle tests completed successfully\n'

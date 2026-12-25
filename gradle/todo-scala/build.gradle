@@ -1,11 +1,36 @@
 version = 0.1
 
-apply plugin: 'scala'
+apply plugin: 'java'
 
-repositories {
-  mavenCentral()
+// Debian's Gradle disables Zinc. Use the compiler from Debian's scala package.
+def scalaLibrary = file('/usr/share/java/scala-library.jar')
+def scalaClasses = file("$buildDir/classes/scala/main")
+def scalaSources = fileTree('src/main/scala') {
+  include '**/*.scala', '**/*.java'
 }
 
 dependencies {
-  compile 'org.scala-lang:scala-library:2.11.8'
+  compile files(scalaLibrary)
 }
+
+sourceSets.main.java.srcDir 'src/main/scala'
+sourceSets.main.compileClasspath += files(scalaClasses)
+sourceSets.main.output.dir(scalaClasses, builtBy: 'compileScala')
+
+task compileScala(type: Exec) {
+  inputs.files scalaSources
+  inputs.files configurations.compile
+  outputs.dir scalaClasses
+
+  doFirst {
+    if (!scalaLibrary.isFile()) {
+      throw new GradleException('Install the Debian scala package before building.')
+    }
+    delete scalaClasses
+    scalaClasses.mkdirs()
+    commandLine(['scalac', '-classpath', configurations.compile.asPath,
+                 '-d', scalaClasses.absolutePath] + scalaSources.files*.absolutePath)
+  }
+}
+
+compileJava.dependsOn compileScala
