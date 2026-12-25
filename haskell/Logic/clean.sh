@@ -1,10 +1,9 @@
-#!/bin/bash
+#!/bin/sh
 
-DIR=${HOME}/Prog/haskell/Logic/
-cd ${DIR}
+set -e
+DIR=${HOME}/Prog/haskell/Logic
+cd "${DIR}"
 
 rm -f Main
-rm -f ./{*,.*}.{o,hi}
-rm -f */{*,.*}.{o,hi}
-rm -f */*/{*,.*}.{o,hi}
-rm -f */*/*/{*,.*}.{o,hi}
+# Never follow directory symlinks: old points to the separately built logic2.
+find -P . -type f \( -name '*.o' -o -name '*.hi' \) -delete
