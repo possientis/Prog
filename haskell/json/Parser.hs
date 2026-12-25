@@ -32,7 +32,7 @@ instance Functor (Parser b) where
   fmap = liftM
 
 instance Applicative (Parser b) where
-  pure  = pure
+  pure a = Parser (\cs -> [(a, cs)])
   (<*>) = ap
 
 instance Monad (Parser b) where

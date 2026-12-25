@@ -21,7 +21,7 @@ tests = TestList [ test1, test2, test3, test4, test5]
 
 main = do 
   counts <- runTestTT tests
-  if failures counts  /= 0
+  if errors counts /= 0 || failures counts /= 0
     then exitWith $ ExitFailure 1
     else exitWith $ ExitSuccess
 

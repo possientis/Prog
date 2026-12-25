@@ -1,3 +1,5 @@
+.PHONY: all song.tmp json.tmp Logic.tmp logic2.tmp types.tmp lisp.tmp Optics.tmp adh.tmp adi.tmp Set.tmp
+
 all: song.tmp \
 	json.tmp \
 	Logic.tmp \
