@@ -10,7 +10,7 @@ public class GreeterClassLoader extends ClassLoader {
   // name, the Hashtable stores a reference to the
   // Class instance for that type
 
-  private Hashtable<String, Class> types  = new Hashtable<>();
+  private Hashtable<String, Class<?>> types  = new Hashtable<>();
 
   // basePath gives the path to which this class
   // loader appends "/<typename>.class" to get the
@@ -25,10 +25,10 @@ public class GreeterClassLoader extends ClassLoader {
 
   }
 
-  public synchronized Class loadClass(String className,
+  public synchronized Class<?> loadClass(String className,
       boolean resolveIt) throws ClassNotFoundException {
 
-    Class result;
+    Class<?> result;
 
     byte classData[];
     

@@ -36,11 +36,11 @@ public class GreetAndForget {
 
         // Load the greeter specified on the command line
 
-        Class c = gcl.loadClass(args[i], true);
+        Class<?> c = gcl.loadClass(args[i], true);
         
         // Instantiate it into a greeter object
 
-        Object o = c.newInstance();
+        Object o = c.getDeclaredConstructor().newInstance();
         
         // Cast the Object ref to the Greeter interface type
         // so greet() can be invoked on it

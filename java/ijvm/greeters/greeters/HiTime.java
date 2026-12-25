@@ -1,13 +1,10 @@
 import org.artima.greeter.Greeter;
-import java.util.Date;
+import java.time.LocalTime;
 
 public class HiTime implements Greeter {
   public void greet() {
-    // Date's no-arg constructor initializes itself to the
-    // current date and time
-    Date date = new Date();
-
-    int hours = date.getHours();
+    // Use the current hour in the system's default time zone.
+    int hours = LocalTime.now().getHour();
     // Some hours: midnight, 0; noon, 12; 11PM, 23;
     if (hours >= 4 && hours <= 11) {
       System.out.println("Good morning, world!");

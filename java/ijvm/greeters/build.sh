@@ -7,13 +7,9 @@ set -e
 mkdir -p build/org/artima/greeter
 mkdir -p build/greeters
 
-# compiling while suppressing deprecation warnings
-javac GreetAndForget.java -d build
-javac Greet.java -d build
-javac greeters/*.java -d build/greeters
-
-# javac producing redundant files (probably not calling it properly)
-rm -f build/greeters/org/ -r
+# Compile with full diagnostics and reject new compiler warnings.
+javac -Xlint:all -Werror GreetAndForget.java Greet.java -d build
+javac -Xlint:all -Werror -cp build greeters/*.java -d build/greeters
 
 # creating run file
 
