@@ -1,5 +1,5 @@
 (ns redis.protocol
-  (:refer-clojure :exclude [read read-line send])
+  (:refer-clojure :exclude [bytes? read read-line send])
   (:import [java.net Socket]
            [java.nio ByteBuffer]
            [java.io InputStream
