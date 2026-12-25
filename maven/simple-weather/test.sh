@@ -1,12 +1,14 @@
 #!/bin/sh
+set -e
 
-set -e 
-DIR=${HOME}/Prog/maven/simple-weather/
-cd ${DIR}
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$DIR"
 
-mvn install
-# cannot run program, yahoo ervice needs authentication
-mvn clean
-rm velocity.log
+trap 'rm -rf -- target; rm -f -- velocity.log' EXIT
+# Unit tests parse and format local fixtures; do not contact Yahoo's service.
+mvn -B --color=always clean install
+mvn -B --color=always clean
+rm -f -- velocity.log
+trap - EXIT
 
-echo '\ntest completed successfully\n'
+printf '\nsimple-weather tests completed successfully (offline fixtures)\n\n'

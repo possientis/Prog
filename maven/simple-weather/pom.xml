@@ -15,9 +15,15 @@
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>2.19.1</version> 
+        <version>3.2.5</version>
         <configuration>
+          <failIfNoTests>true</failIfNoTests>
           <!-- set to true to ignore failing tests (not recommnended) -->
           <testFailureIgnore>false</testFailureIgnore>
           <!-- set to true to skip unit tests altogether -->
@@ -66,6 +72,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>11</maven.compiler.release>
   </properties>
 
 

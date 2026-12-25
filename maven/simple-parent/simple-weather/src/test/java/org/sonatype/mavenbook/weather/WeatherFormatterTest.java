@@ -1,6 +1,7 @@
 package org.sonatype.mavenbook.weather.yahoo;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.io.IOUtils;
 
@@ -27,7 +28,7 @@ public class WeatherFormatterTest extends TestCase {
     InputStream expected =
       getClass().getClassLoader().getResourceAsStream("format-expected.dat");
     
-    assertEquals( IOUtils.toString( expected ).trim(),
+    assertEquals( IOUtils.toString( expected, StandardCharsets.UTF_8 ).trim(),
         formattedResult.trim() );
   }
 }

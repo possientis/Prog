@@ -1,11 +1,13 @@
 #!/bin/sh
+set -e
 
-set -e 
-DIR=${HOME}/Prog/maven/simple-webapp/
-cd ${DIR}
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$DIR"
 
-mvn install
-# not sure how to test program
-mvn clean
+trap 'rm -rf -- target' EXIT
+mvn -B --color=always clean install
+test -s target/simple-webapp.war
+mvn -B --color=always clean
+trap - EXIT
 
-echo '\ntest completed successfully\n'
+printf '\nsimple-webapp WAR build completed successfully (no HTTP test)\n\n'

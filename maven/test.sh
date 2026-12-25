@@ -1,14 +1,13 @@
 #!/bin/sh
-# need to install package maven
+# Requires Maven and JDK 11 or later.
+set -e
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$DIR"
 
-set -e 
-DIR=${HOME}/Prog/maven/
-cd ${DIR}
-
-# ./simple/test.sh          (broken)
-# ./simple-weather/test.sh  (broken)
-#./simple-webapp/test.sh
-# ./simple-parent/test.sh   (broken)
+./simple/test.sh
+./simple-weather/test.sh
+./simple-webapp/test.sh
+./simple-parent/test.sh
 ./parent/test.sh
 
-echo '\nAll maven tests completed successfully\n'
+printf '\nAll maven tests completed successfully\n\n'

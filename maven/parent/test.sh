@@ -1,11 +1,13 @@
 #!/bin/sh
+set -e
 
-set -e 
-DIR=${HOME}/Prog/maven/parent/
-cd ${DIR}
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$DIR"
 
-mvn install
-mvn clean
-rm -rf simple-webapp/target
+trap 'rm -rf -- target simple-command/target simple-model/target simple-weather/target simple-persist/target simple-webapp/target' EXIT
+mvn -B --color=always clean install
+mvn -B --color=always clean
+rm -rf -- simple-webapp/target
+trap - EXIT
 
-echo '\ntest completed successfully\n'
+printf '\nparent reactor build completed successfully (no runtime tests)\n\n'
