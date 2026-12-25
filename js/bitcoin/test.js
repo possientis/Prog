@@ -1,11 +1,15 @@
-// jjs -cp the-bitcoinj.jar:the-slf4j.jar myfile 
+// Run with ./run.sh test.js (Rhino on the JVM with bitcoinj).
+
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
 
 // import some stuff
 var bcj = org.bitcoinj;
 var ECKey = bcj.core.ECKey;
 
 
-// We'll use the tesnet for now
+// Use testnet parameters; the active test never starts network connections.
 var params  = bcj.params.TestNet3Params.get();
 
 // Most basic operation: make a key and print its address for to the screen
@@ -15,22 +19,29 @@ var key = new ECKey();
 // testing network or real network.
 
 var address = key.toAddress(params);
+check(address.getParameters().equals(params), "Expected a testnet address");
+check(new bcj.core.Address(params, address.toString()).equals(address),
+      "Address text must round-trip");
 print(address);
 
 
 // Keys record their creation time. Java getFoo()/setFoo() style methods 
 // can be treated as js properties:
+check(Number(key.creationTimeSeconds) > 0, "Expected a key creation timestamp");
 print(key.creationTimeSeconds);
 key.creationTimeSeconds = 0;
+check(Number(key.creationTimeSeconds) === 0, "Java bean property assignment failed");
 print(key.creationTimeSeconds);
 
 
 // The default logging output format when using JDK logging is a bit verbose 
 // (two lines per log entry!), so let's fix that here to be a bit more compact.
 bcj.utils.BriefLogFormatter.init();
+// Register the bitcoinj context explicitly on this JavaScript thread.
+var context = new bcj.core.Context(params);
 
 
-// Let's connect to the network. This won't download the block chain.
+// Set up network-related objects, but do not start the peer group.
 var PeerGroup = bcj.core.PeerGroup;
 print("Creating peer group ...");
 var pg = new PeerGroup(params);
@@ -41,6 +52,7 @@ var discovery = new DnsDiscovery(params);
 
 print("Adding discovery object to peer group ...");
 pg.addPeerDiscovery(discovery);
+check(pg.getConnectedPeers().isEmpty(), "Offline peer group must have no connections");
 
 // removing code which relying on being online
 

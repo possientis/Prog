@@ -1,16 +1,7 @@
 #!/bin/sh
+set -e
 
-set -e 
-DIR=${HOME}/Prog/js/bitcoin
-cd ${DIR}
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+"$DIR/run.sh" "$DIR/test.js"
 
-BITCOINJ_JARS=
-
-for d in lib/*.jar
-do
-  BITCOINJ_JARS="$d:$BITCOINJ_JARS"
-done
-
-jjs -cp "$BITCOINJ_JARS" test.js
-
-echo '\njjs test completed successfully\n'
+printf '\nJavaScript bitcoinj test completed successfully\n\n'
