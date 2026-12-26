@@ -254,6 +254,10 @@
     ansible.builtin.apt:
       name: ruby
 
+  - name: Coding - Install JRuby
+    ansible.builtin.apt:
+      name: jruby
+
   - name: Coding - Install PHP
     ansible.builtin.apt:
       name: php

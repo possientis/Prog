@@ -6,9 +6,9 @@ DIR=${HOME}/Prog/ruby/
 cd ${DIR}
 
 ruby hello.rb
-#jruby hello.rb
+jruby hello.rb
 ruby meta.rb
 ruby class.rb
-#jruby class.rb
+jruby class.rb
 
 echo '\nAll ruby tests completed successfully\n'
