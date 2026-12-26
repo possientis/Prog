@@ -374,13 +374,13 @@
     ansible.builtin.apt:
       name: qt6-base-dev
  
-  - name: GUI - Install libqt5gui5
+  - name: GUI - Install libqt5gui5t64
     ansible.builtin.apt:
-      name: libqt5gui5
+      name: libqt5gui5t64
 
-  - name: GUI - Install libqt5core5a
+  - name: GUI - Install libqt5core5t64
     ansible.builtin.apt:
-      name: libqt5core5a
+      name: libqt5core5t64
 
   - name: GUI - Install libqt5dbus5
     ansible.builtin.apt:
