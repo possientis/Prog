@@ -9,7 +9,7 @@ cd ${DIR}
 ./avl/test.sh
 ./bst/test.sh
 ./dict/test.sh
-./digital/test.sh       # currently have failures
+./digital/test.sh
 ./evaluator/test.sh
 ./guile/test.sh
 ./hash/test.sh

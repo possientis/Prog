@@ -12,8 +12,8 @@ scm -b -f source-test.scm
 scm -b -f connect-test.scm
 scm -b -f transistor-test.scm
 scm -b -f gate-not-test.scm
-scm -b -f gate-nor-test.scm     # currently have failures
-scm -b -f gate-nand-test.scm    # currently have failures
+scm -b -f gate-nor-test.scm
+scm -b -f gate-nand-test.scm
 
 ./simple/test.sh
 

@@ -87,7 +87,13 @@
         (let ((action
                 (lambda ()
                   (if (not (eq? (drain 'get-signal) (source 'get-signal)))
-                    ((source 'set-signal!) (drain 'get-signal) dispatch)))))
+                    (begin
+                      ((source 'set-signal!) (drain 'get-signal) dispatch)
+                      ;; A rejected cancellation leaves a surviving driver.
+                      ;; Restore this terminal from that driven peer.
+                      (if (and (null? (drain 'get-signal))
+                               (not (null? (source 'get-signal))))
+                        ((drain 'set-signal!) (source 'get-signal) dispatch)))))))
           ((global 'add-event!) time-fast action)))))
   ;;
   ;; new action to be carried out by the source wire on a change of state
@@ -97,7 +103,13 @@
         (let ((action
                 (lambda ()
                   (if (not (eq? (drain 'get-signal) (source 'get-signal)))
-                    ((drain 'set-signal!) (source 'get-signal) dispatch)))))
+                    (begin
+                      ((drain 'set-signal!) (source 'get-signal) dispatch)
+                      ;; A rejected cancellation leaves a surviving driver.
+                      ;; Restore this terminal from that driven peer.
+                      (if (and (null? (source 'get-signal))
+                               (not (null? (drain 'get-signal))))
+                        ((source 'set-signal!) (drain 'get-signal) dispatch)))))))
           ((global 'add-event!) time-fast action)))))
   ;;
   ;; new action to be carried out by the gate wire on a change of state
