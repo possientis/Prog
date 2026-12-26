@@ -21,8 +21,9 @@ testing () {
 }
 
 DIR=${PROG}
-for target in c asm make c++ java ant maven gradle \
-  c# haskell rocq lean idris scheme python ruby js php scala clojure sed tex bison
+for target in c asm make c++ java c# ant maven gradle \
+  haskell rocq lean agda idris \
+  scheme python ruby js php scala clojure sed tex bison
 do
   testing "$target"
 done
