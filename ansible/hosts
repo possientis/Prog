@@ -5,9 +5,7 @@ berry
 ansible_python_interpreter=/usr/bin/python3
 
 [x86]
-router
-debian12
-hp
+novo
 
 [x86:vars]
 ansible_python_interpreter=/usr/bin/python3
