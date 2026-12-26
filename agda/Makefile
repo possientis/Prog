@@ -6,7 +6,7 @@ aop.tmp:
 	sh ./aop/test.sh > aop.tmp 2>&1
 
 vfpa.tmp: 
-	sh ./vfpa/test.sh > vfpa.tmp 2>&1
+	+sh ./vfpa/test.sh > vfpa.tmp 2>&1
 
 plfa.tmp:
-	sh ./plfa/test.sh	> plfa.tmp 2>&1
+	+sh ./plfa/test.sh	> plfa.tmp 2>&1

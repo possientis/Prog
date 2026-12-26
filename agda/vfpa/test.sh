@@ -2,16 +2,17 @@
 # need to install agda
 
 set -e 
-DIR=`pwd`
-HOME1=${HOME}/Prog/agda/vfpa  # changing 'HOME' is a bad idea
-cd ${HOME1}
+DIR=${HOME}/Prog/agda/vfpa
+cd "$DIR"
 echo
 echo "testing vfpa..."
 
-make -j$(nproc --all)
 ./clean.sh
+trap './clean.sh' EXIT
+make
+./clean.sh
+trap - EXIT
 
-cd ${DIR}
 echo
 echo 'All vfpa tests completed successfully'
 echo

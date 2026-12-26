@@ -1,3 +1,6 @@
+# Each Agda check also builds imports, so concurrent checks would share outputs.
+.NOTPARALLEL:
+
 AGDA_STDLIB ?= /usr/share/agda-stdlib/src
 AGDA = agda -i . -i "$(AGDA_STDLIB)"
 

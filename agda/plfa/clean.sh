@@ -1,7 +1,9 @@
 #!/bin/sh
 
+set -e
+
 DIR=${HOME}/Prog/agda/plfa
-cd ${DIR}
+cd "$DIR"
 
 rm -f *.agdai
 rm -f *.agda~

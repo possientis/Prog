@@ -1,3 +1,6 @@
+# Each Agda check also builds imports, so concurrent checks would share outputs.
+.NOTPARALLEL:
+
 all:					void.agdai \
 						level.agdai \
 						maybe.agdai \
