@@ -1,63 +1,57 @@
 #!/bin/sh
-# need to install guile-2.2
-# may also need to set up symlink in /usr/include 
+# Requires guile-2.2-dev, gcc and pkg-config.
 
-set -e 
-DIR=${HOME}/Prog/scheme/guile
-cd ${DIR}
+set -e
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+BUILD=$(mktemp -d "${TMPDIR:-/tmp}/guile-test.XXXXXX")
+trap 'rm -rf "$BUILD"' EXIT
 
+# Guile modules follow their module-name directory layout. Keep these
+# links and the native library local to this run, not under /usr.
+mkdir "$BUILD/foo" "$BUILD/math"
+ln -s "$DIR/bar-module.scm" "$BUILD/foo/bar-module.scm"
+ln -s "$DIR/bessel.scm" "$BUILD/math/bessel.scm"
+export GUILE_LOAD_PATH="$BUILD${GUILE_LOAD_PATH:+:$GUILE_LOAD_PATH}"
+export LTDL_LIBRARY_PATH="$BUILD${LTDL_LIBRARY_PATH:+:$LTDL_LIBRARY_PATH}"
 export GUILE_AUTO_COMPILE=0
+cd "$BUILD"
 
 echo
 echo "testing simple guile call ..."
-guile -s hello.scm
+guile -s "$DIR/hello.scm"
 echo
 
 echo "testing creation of guile executable from c source ..."
-gcc -c simple-guile.c $(pkg-config --cflags guile-2.2)
-gcc simple-guile.o $(pkg-config --libs guile-2.2)
+GUILE_CFLAGS=$(pkg-config --cflags guile-2.2)
+GUILE_LIBS=$(pkg-config --libs guile-2.2)
+gcc -c "$DIR/simple-guile.c" $GUILE_CFLAGS
+gcc simple-guile.o $GUILE_LIBS
 echo
 
 echo "running custom executable ..."
-./a.out -s hello.scm
+./a.out -s "$DIR/hello.scm"
 echo
 
-# extending guile with shared library
 echo "testing extension of guile from custom shared library ..."
-gcc $(pkg-config --cflags guile-2.2) -shared -o libguile-bessel.so -fPIC bessel.c
-guile -s bessel1.scm   # running shared library
+gcc $GUILE_CFLAGS -shared -o libguile-bessel.so \
+    -fPIC "$DIR/bessel.c" $GUILE_LIBS -lm
+guile -s "$DIR/bessel1.scm"
 echo
 
-
-# calling simple batch
 echo "testing calling guile as simple batch ..."
-./guile.scm
+"$DIR/guile.scm"
 echo
 
-
-# using library module example
 echo "testing use of library module ..."
-guile -s pipe.scm
+(cd "$DIR" && guile -s pipe.scm)
 echo
 
-# defining library module example
-# guile must be able to locate module foo/bar-module: create symlink of bar-module.scm
-# into /usr/share/guile/2.2/foo
 echo "testing use of custom module ..."
-guile -s test-module.scm  
+guile -s "$DIR/test-module.scm"
 echo
 
-
-
-# testing extended module
-# guile must be able to locate module math/bessel: create symlink of bessel.scm
-# into /usr/share/guile/2.2/math
-# guile must also be able to locate the share library libguile-bessel 
-# create symlink of libguile-bessel.so into /usr/lib/x86_64-linux-gnu/guile/2.2/extensions/
 echo "testing use of module created from shared library ..."
-guile -s test-bessel.scm
+guile -s "$DIR/test-bessel.scm"
 echo
 
-./clean.sh
-
-echo '\nguile tests completed successfully\n'
+printf '\nguile tests completed successfully\n\n'

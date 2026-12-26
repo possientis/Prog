@@ -1,6 +1,6 @@
 ; the module foo/bar-module is defined in the file bar-module.scm
-; This file must be located in /usr/share/guile/2.2/foo/ or else guile
-; will not find it and the following 'use-modules' statement will fail
+; test.sh provides foo/bar-module.scm under a local GUILE_LOAD_PATH
+; directory, so no installation under /usr/share/guile is needed
 
 (use-modules (foo bar-module))
 

@@ -3,10 +3,8 @@
 ; you can load shared library using full path
 ;(load-extension "./libguile-bessel.so" "init_bessel")
 
-; or simply using library name. However, guile must be
-; able to locate the shared library libguile-bessel.so
-; create a symlink into /usr/lib/x86_64-linux-gnu/guile/2.2/extensions
-; create directory
+; Look up the library by name. test.sh puts the local build directory
+; on LTDL_LIBRARY_PATH, without architecture-specific system symlinks.
 
 (load-extension "libguile-bessel" "init_bessel")
 
